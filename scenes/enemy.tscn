@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy.gd" id="1_md0e3"]
+[ext_resource type="SpriteFrames" path="res://assets/enemy_frames.tres" id="2_4ra3w"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5uy6h"]
+size = Vector2(12, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_c4w8v"]
+size = Vector2(12, 20)
+
+[node name="Enemy" type="CharacterBody2D" unique_id=826936191]
+collision_layer = 4
+script = ExtResource("1_md0e3")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1803751304]
+texture_filter = 1
+sprite_frames = ExtResource("2_4ra3w")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=1898905498]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_5uy6h")
+
+[node name="Sensor" type="Area2D" parent="." unique_id=134149273]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape2D" parent="Sensor" unique_id=59962519]
+position = Vector2(0, -2)
+shape = SubResource("RectangleShape2D_c4w8v")
+
+[node name="EdgeRay" type="RayCast2D" parent="." unique_id=1928389781]
+position = Vector2(-9, 0)
+target_position = Vector2(0, 14)

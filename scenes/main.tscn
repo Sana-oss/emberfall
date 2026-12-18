@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_choun"]
+[ext_resource type="Script" path="res://scripts/bg.gd" id="2_ya4ey"]
+[ext_resource type="Texture2D" path="res://assets/bg/sky.png" id="3_eb6dy"]
+[ext_resource type="Texture2D" path="res://assets/bg/hills_far.png" id="4_trceg"]
+[ext_resource type="Texture2D" path="res://assets/bg/hills_near.png" id="5_a8y0u"]
+[ext_resource type="Texture2D" path="res://assets/bg/cloud_a.png" id="6_jkv2x"]
+[ext_resource type="Texture2D" path="res://assets/bg/cloud_b.png" id="7_jbj1t"]
+[ext_resource type="TileSet" path="res://assets/tileset.tres" id="8_muem4"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="9_dp3eg"]
+[ext_resource type="AudioStream" path="res://assets/music/theme.wav" id="10_0ld40"]
+
+[node name="Main" type="Node2D" unique_id=1563545190]
+script = ExtResource("1_choun")
+
+[node name="BackdropLayer" type="CanvasLayer" parent="." unique_id=755544847]
+layer = -1
+
+[node name="Background" type="Control" parent="BackdropLayer" unique_id=1381915642]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+script = ExtResource("2_ya4ey")
+sky = ExtResource("3_eb6dy")
+hills_far = ExtResource("4_trceg")
+hills_near = ExtResource("5_a8y0u")
+cloud_a = ExtResource("6_jkv2x")
+cloud_b = ExtResource("7_jbj1t")
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=391901239]
+tile_set = ExtResource("8_muem4")
+
+[node name="Deco" type="TileMapLayer" parent="." unique_id=939275121]
+tile_set = ExtResource("8_muem4")
+collision_enabled = false
+
+[node name="Entities" type="Node2D" parent="." unique_id=1441203496]
+
+[node name="FX" type="Node2D" parent="." unique_id=232328820]
+
+[node name="Camera" type="Camera2D" parent="." unique_id=1506406505]
+position = Vector2(240, 135)
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+
+[node name="HUDLayer" type="CanvasLayer" parent="." unique_id=360556036]
+layer = 10
+
+[node name="HUD" type="Control" parent="HUDLayer" unique_id=391954670]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 480.0
+offset_bottom = 270.0
+mouse_filter = 2
+script = ExtResource("9_dp3eg")
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=347943923]
+stream = ExtResource("10_0ld40")
+volume_db = -10.0

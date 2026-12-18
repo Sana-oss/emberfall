@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gem.gd" id="1_mpwtx"]
+[ext_resource type="SpriteFrames" path="res://assets/gem_frames.tres" id="2_bhq7q"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rj4j3"]
+size = Vector2(10, 10)
+
+[node name="Gem" type="Area2D" unique_id=1482438040]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_mpwtx")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=47168856]
+texture_filter = 1
+sprite_frames = ExtResource("2_bhq7q")
+animation = &"spin"
+autoplay = "spin"
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=2038635548]
+shape = SubResource("RectangleShape2D_rj4j3")

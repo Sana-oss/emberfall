@@ -1,0 +1,9 @@
+# Godot 4 import cache (recreated by opening the project or `godot --headless --path . --import`)
+.godot/
+
+# Generated tooling artifact (contact sheet written by tools/generate_art.py)
+tools/preview.png
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

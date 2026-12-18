@@ -1,0 +1,53 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/gem.png" id="1_n3rst"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8js2i"]
+atlas = ExtResource("1_n3rst")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smbbt"]
+atlas = ExtResource("1_n3rst")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_otoos"]
+atlas = ExtResource("1_n3rst")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_35253"]
+atlas = ExtResource("1_n3rst")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7cqa4"]
+atlas = ExtResource("1_n3rst")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ue6hj"]
+atlas = ExtResource("1_n3rst")
+region = Rect2(80, 0, 16, 16)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8js2i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_smbbt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_otoos")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_35253")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7cqa4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ue6hj")
+}],
+"loop": 1,
+"name": &"spin",
+"speed": 10.0
+}]

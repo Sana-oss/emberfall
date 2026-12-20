@@ -180,7 +180,7 @@ func talk_to_mira() -> void:
 				show_dialogue("Mira", "Finest Steel Wrench in Mossbrook! Guardian MK-01 won't stand a chance.")
 				quest_updated.emit("Mira: Steel Wrench forged")
 			else:
-				show_dialogue("Mira", "Steel Wrench: %d/5 Scrap, %d/2 Crystal, %d/50 Gold. Try my workshop recycler with [R]!" % [scrap, crystals, coins])
+				show_dialogue("Mira", "Steel Wrench: %d/5 Scrap, %d/2 Crystal, %d/50 Gold. Try my workshop recycler with [R]! It makes Guardian MK-01 much easier." % [scrap, crystals, coins])
 		_:
 			show_dialogue("Mira", "Head inside my workshop with [R] to craft potions or recycle Toxic Gel.")
 
@@ -208,7 +208,7 @@ func talk_to_bruno() -> void:
 		show_dialogue("Bruno", "Steam's flowing! Take 15 Gold and 2 Potions. Now check the Railway Terminal south with [F]!")
 		quest_updated.emit("Investigate Railway Terminal [F]")
 	else:
-		show_dialogue("Bruno", "If you beat Guardian MK-01, the old elevator beside the terminal powers up for Station 07 [R]!")
+		show_dialogue("Bruno", "Guardian MK-01 hits hard! Upgrade your wrench with Mira and bring Healing Potions [H]. Beat it and the Station 07 elevator [R] powers up!")
 
 
 func get_quest_lines() -> Array[String]:
@@ -222,6 +222,10 @@ func get_quest_lines() -> Array[String]:
 		1: lines.append("[ ] Bring 3 Slime Gel to Mira (%d/3)" % inv_count("Slime Gel"))
 		2: lines.append("[ ] Steel Wrench: 5 Scrap, 2 Crystal, 50g")
 		_: lines.append("[DONE] Forged Steel Wrench")
+
+	var wilds := get_parent().get_node_or_null("WhisperwoodWilds")
+	var wilds_done := wilds != null and bool(wilds.get("king_defeated")) and bool(wilds.get("chest_opened"))
+	lines.append(("[DONE] " if wilds_done else "[ ] ") + "Whisperwood Wilds [East]: Slime King & Old Rail Chest")
 
 	var director := get_parent().get_node_or_null("GameDirector")
 	var ch1_done := director != null and bool(director.get("chapter_complete"))
@@ -255,8 +259,8 @@ func _draw_ui() -> void:
 		var lines := get_quest_lines()
 		for i in range(lines.size()):
 			var col := Color("#78E0A0") if lines[i].begins_with("[DONE]") else Color("#F1E7CD")
-			ui.draw_string(font, Vector2(92, 98 + i * 22), lines[i], HORIZONTAL_ALIGNMENT_LEFT, 296, 9, col)
-		ui.draw_string(font, Vector2(92, 202), "Press J or Esc to close", HORIZONTAL_ALIGNMENT_LEFT, 240, 8, Color("#9FB1BD"))
+			ui.draw_string(font, Vector2(92, 90 + i * 20), lines[i], HORIZONTAL_ALIGNMENT_LEFT, 296, 9, col)
+		ui.draw_string(font, Vector2(92, 204), "Press J or Esc to close", HORIZONTAL_ALIGNMENT_LEFT, 240, 8, Color("#9FB1BD"))
 
 
 func get_save_data() -> Dictionary:

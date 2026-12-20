@@ -42,7 +42,25 @@ Chapter 1 — Mossbrook Village
 - Dynamic day/night cycle and warm flickering streetlamps
 - Pump Station repair sequence and Bruno/Mira/Otis quests & weapon upgrades (Rusty -> Copper -> Steel Wrench)
 - Moss, Frost, and Toxic slimes with loot, XP, leveling, coins, particles, floating text, and respawns
-- Railway Terminal & Guardian MK-01 boss battle (Ancient Core reward unlocks Station 07 elevator)
+- Two doorstep slimes wait just south of town so you can try combat within seconds; slimes also have a
+  20% chance to drop a Healing Potion
+- Combat feel pass: starter Rusty Wrench deals 2 DMG; slimes have 2/3/4 HP; wider melee arc with soft
+  aim-assist; reduced knockback; hit-stop, hit flash, particles, camera shake, and clear death feedback;
+  Space attacks on key-press or hold; start with 3 Healing Potions
+- Railway Terminal & Guardian MK-01 boss battle (24 HP, telegraphed charge windup with pulsing arrow and
+  softer charge/contact damage, on-arena dodge tip; Ancient Core reward unlocks Station 07 elevator)
+
+Whisperwood Wilds (Second Outdoor Map — East of Mossbrook)
+- Walk east from the Mossbrook plaza through the open east gate (road leads out at the plaza's east side,
+  marked by a "WILDS →" signpost) — no boss or key required; walk back west to return to Mossbrook
+- Separate 1280x960 tiled region with its own forest borders, pond, dirt road, old rail clearing, and
+  seamless camera scrolling between Mossbrook and the Wilds
+- 10 wild slimes (MOSS/FROST/TOXIC) and the Slime King mini-boss (16 HP, 2 DMG, crown and name bar)
+- Slime King drops 120 XP, 40 Gold, Slime Crown, and 2 Healing Potions; defeating it unlocks the glowing
+  Old Rail Chest [E] in the ruins: grants the Railbreaker Wrench (3 DMG) + Energy Crystal on your first
+  clear, or 40 Gold + 2 Healing Potions if you already wield a stronger wrench
+- Entrance signpost [E] gives directions; dedicated "wilds" music track; Wilds progress (Slime King and
+  chest) persists in saves; quest journal tracks the Wilds objective
 
 Building Interiors (InteriorSystem.gd)
 - Kai's House: Sleep until morning, cook Mushroom Soup (2 Mushrooms -> +5 HP), storage chest, old letter
@@ -72,7 +90,7 @@ Chapter 3 — Vesper City ("The City That Never Sleeps")
 - Dynamic display of all items, icons, counts, descriptions, coins, level, weapon, and XP
 
 Audio Pass (Scripts/Systems/AudioManager.gd + Tools/generate_audio.py)
-- 8 procedurally generated chiptune music loops (22.05 kHz mono WAV): title, mossbrook, interior, lab, vesper, boss_guardian, boss_chronos, victory
+- 9 procedurally generated chiptune music loops (22.05 kHz mono WAV): title, mossbrook, interior, lab, vesper, wilds, boss_guardian, boss_chronos, victory
 - 51 procedurally generated SFX: UI, dialogue, doors/chests, crafting/shops, combat, Luma abilities, bosses, drones, slimes, fishing, train, save/load, level-up
 - Context-aware music switching by area/boss/screen, with paused-screen ducking and pooled SFX voices
 - All assets regenerate deterministically from Tools/generate_audio.py (pure Python standard library)

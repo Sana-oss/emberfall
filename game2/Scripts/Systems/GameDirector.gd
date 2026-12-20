@@ -39,6 +39,7 @@ var settings_return_screen := Screen.TITLE
 var settings_index := 0
 var boss_spawned := false
 var chapter_complete := false
+var arena_tip_shown := false
 var active_boss: Node2D
 var boss_hp := 0
 var boss_max_hp := 40
@@ -90,6 +91,12 @@ func _process(delta: float) -> void:
 	elapsed += delta
 	if message_timer > 0.0:
 		message_timer = maxf(0.0, message_timer - delta)
+	# First time the player approaches the boss arena, teach the dodge timing.
+	if not arena_tip_shown and boss_spawned and not chapter_complete and is_instance_valid(active_boss) and is_instance_valid(player):
+		var indoors := bool(player.get_meta("inside_building", false)) or bool(player.get_meta("inside_lab", false)) or bool(player.get_meta("inside_city", false))
+		if not indoors and player.global_position.y >= 890.0 and screen == Screen.PLAYING:
+			arena_tip_shown = true
+			show_message("TIP: Dodge [Q] through Guardian charges, then strike after its shockwave!")
 	queue_redraw()
 	if ui != null:
 		ui.queue_redraw()
@@ -332,7 +339,7 @@ func start_game() -> void:
 	if is_instance_valid(player):
 		player.set_meta("on_title_screen", false)
 		player.set_input_locked(false)
-	show_message("Explore Mossbrook! Visit Mira [E], Kai's House [R], and the Pump Station [E].")
+	show_message("Explore Mossbrook! Fix the Pump [E], visit Mira [E], or head east to the Wilds.")
 
 
 func toggle_pause() -> void:
@@ -530,6 +537,14 @@ func save_game() -> void:
 			chapter_three.call("get_save_data")
 		)
 
+	var whisperwood := get_parent().get_node_or_null("WhisperwoodWilds")
+	if whisperwood != null:
+		save.set_value(
+			"whisperwood",
+			"data",
+			whisperwood.call("get_save_data")
+		)
+
 	var err := save.save(save_path)
 	if err == OK:
 		AudioFX.sfx(get_tree(), "save")
@@ -631,6 +646,19 @@ func load_game() -> void:
 			city_data
 		)
 
+	var whisperwood := get_parent().get_node_or_null("WhisperwoodWilds")
+	if whisperwood != null:
+		var wilds_data: Dictionary = save.get_value(
+			"whisperwood",
+			"data",
+			{}
+		)
+		whisperwood.call("restore_save_data", wilds_data)
+		if whisperwood.has_method("is_player_in_wilds"):
+			var loaded_in_wilds := bool(whisperwood.call("is_player_in_wilds"))
+			whisperwood.call("update_camera", loaded_in_wilds)
+			whisperwood.set("in_wilds", loaded_in_wilds)
+
 	if interior_system != null:
 		var chests: Dictionary = save.get_value(
 			"world",
@@ -663,6 +691,14 @@ func _draw() -> void:
 	draw_rect(Rect2(tx - 8, ty - 18, 12, 2), Color.WHITE)
 	if powered and not chapter_complete:
 		draw_circle(Vector2(tx, ty - 15), 18.0 + sin(elapsed * 4.0) * 3.0, Color(scr_col.r, scr_col.g, scr_col.b, 0.16))
+
+	# Signpost pointing to the Whisperwood Wilds gate (east edge of town)
+	var sx := 1520.0
+	var sy := 548.0
+	draw_rect(Rect2(sx - 2, sy - 4, 4, 26), Color("#3B2F2C"))
+	draw_rect(Rect2(sx - 28, sy - 26, 56, 20), Color("#29283B"))
+	draw_rect(Rect2(sx - 26, sy - 24, 52, 16), Color("#8D7659"))
+	draw_string(font, Vector2(sx - 26, sy - 12), "WILDS →", HORIZONTAL_ALIGNMENT_CENTER, 52, 8, Color("#FFF1CF"))
 
 	# Prompt near terminal
 	if is_instance_valid(player) and screen == Screen.PLAYING:

@@ -26,6 +26,10 @@ var dodge_direction := Vector2.DOWN
 var is_dead := false
 var input_locked := false
 
+var shake_timer := 0.0
+var shake_duration := 0.0
+var shake_strength := 0.0
+
 var sprite: AnimatedSprite2D
 
 
@@ -63,12 +67,50 @@ func set_input_locked(locked: bool) -> void:
 		velocity = Vector2.ZERO
 
 
+func add_camera_shake(strength: float, duration: float) -> void:
+	if strength <= 0.0 or duration <= 0.0:
+		return
+	if strength >= shake_strength * (shake_timer / maxf(shake_duration, 0.001)) or shake_timer <= 0.0:
+		shake_strength = strength
+		shake_duration = duration
+		shake_timer = duration
+
+
+func _update_camera_shake(delta: float) -> void:
+	var cam := get_node_or_null("Camera2D") as Camera2D
+	if cam == null:
+		return
+	if shake_timer > 0.0:
+		shake_timer = maxf(0.0, shake_timer - delta)
+		var falloff := shake_timer / maxf(shake_duration, 0.001)
+		var amount := shake_strength * falloff
+		cam.offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * amount
+	else:
+		cam.offset = Vector2.ZERO
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	if not event.pressed or event.echo:
+		return
+	if event.keycode != KEY_SPACE:
+		return
+	if is_dead or input_locked or get_tree().paused:
+		return
+	if bool(get_meta("on_title_screen", false)) or bool(get_meta("inventory_open", false)):
+		return
+	attack()
+	get_viewport().set_input_as_handled()
+
+
 func _physics_process(delta: float) -> void:
 	attack_timer = maxf(0.0, attack_timer - delta)
 	dodge_timer = maxf(0.0, dodge_timer - delta)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
 	invulnerable_timer = maxf(0.0, invulnerable_timer - delta)
 	hurt_flash_timer = maxf(0.0, hurt_flash_timer - delta)
+	_update_camera_shake(delta)
 
 	if sprite != null:
 		if hurt_flash_timer > 0.0:
@@ -162,7 +204,9 @@ func try_start_dodge(move_input: Vector2) -> void:
 
 
 func attack() -> void:
-	if is_dead:
+	if is_dead or input_locked:
+		return
+	if bool(get_meta("on_title_screen", false)):
 		return
 
 	if attack_timer > 0.0:
@@ -280,22 +324,22 @@ func _draw() -> void:
 	if attack_timer > 0.08:
 		var t := clampf((0.30 - attack_timer) / 0.22, 0.0, 1.0)
 		var base_angle := facing_direction.angle()
-		var swing_angle := base_angle + lerpf(-1.25, 1.25, t)
+		var swing_angle := base_angle + lerpf(-1.35, 1.35, t)
 		var center := Vector2(0, -10)
 
 		draw_arc(
 			center,
-			21.0,
-			base_angle - 1.2,
+			27.0,
+			base_angle - 1.3,
 			swing_angle,
-			14,
+			16,
 			Color(1.0, 0.86, 0.56, (1.0 - t * 0.7) * 0.85),
 			3.0
 		)
 
-		var tip := center + Vector2(cos(swing_angle), sin(swing_angle)) * 22.0
+		var tip := center + Vector2(cos(swing_angle), sin(swing_angle)) * 28.0
 		draw_line(center, tip, Color("#C6CDD4"), 3.0)
-		draw_line(center, center + Vector2(cos(swing_angle), sin(swing_angle)) * 9.0, Color("#B9643D"), 3.0)
+		draw_line(center, center + Vector2(cos(swing_angle), sin(swing_angle)) * 11.0, Color("#B9643D"), 3.0)
 		draw_circle(tip, 4.0, Color("#29283B"))
 		draw_circle(tip, 2.5, Color("#DCE2E8"))
 

@@ -12,7 +12,7 @@ const AudioFX = preload("res://Scripts/Systems/AudioManager.gd")
 @export var player: CharacterBody2D
 @export var objects: Node2D
 @export var weapon_name := "Rusty Wrench"
-@export var weapon_damage := 1
+@export var weapon_damage := 2
 @export var respawn_position := Vector2(800, 608)
 @export var enemy_respawn_time := 22.0
 
@@ -22,7 +22,7 @@ var experience := 0
 var experience_required := 100
 
 var inventory := {
-	"Healing Potion": 2,
+	"Healing Potion": 3,
 	"Slime Gel": 0,
 	"Toxic Gel": 0,
 	"Energy Crystal": 0,
@@ -32,13 +32,22 @@ var inventory := {
 
 var floating_texts: Array[Dictionary] = []
 var font: Font
+var hitstop_active := false
+var _headless := false
 
 
 func _ready() -> void:
 	font = ThemeDB.fallback_font
+	_headless = DisplayServer.get_name() == "headless"
 	if is_instance_valid(player):
 		player.attack_requested.connect(_on_player_attack)
 	call_deferred("spawn_initial_enemies")
+
+
+func _exit_tree() -> void:
+	if hitstop_active:
+		Engine.time_scale = 1.0
+		hitstop_active = false
 
 
 func _process(delta: float) -> void:
@@ -95,21 +104,60 @@ func _on_player_attack(direction: Vector2) -> void:
 	var attack_dir := direction.normalized()
 	if attack_dir.length_squared() < 0.01:
 		attack_dir = Vector2.DOWN
-	var hit_center := player.global_position + Vector2(0, -8) + attack_dir * 20.0
+	var origin := player.global_position + Vector2(0, -8)
+
+	# Gentle aim assist: snap toward the closest enemy inside a wide front cone.
+	var aimed := attack_dir
+	var best_dist := 82.0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy):
+			continue
+		var ep: Vector2 = enemy.global_position
+		var d := origin.distance_to(ep)
+		if d < best_dist:
+			var to_enemy := origin.direction_to(ep)
+			if attack_dir.dot(to_enemy) > 0.3:
+				best_dist = d
+				aimed = to_enemy
+
+	var hit_center := origin + aimed * 26.0
 	var dmg := weapon_damage + floori(float(level - 1) / 2.0)
 	var hit_any := false
+	var killed_any := false
 
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy):
 			continue
-		if enemy.global_position.distance_to(hit_center) <= 30.0 or enemy.global_position.distance_to(player.global_position) <= 28.0:
+		var ep: Vector2 = enemy.global_position
+		if ep.distance_to(hit_center) <= 40.0 or ep.distance_to(player.global_position) <= 34.0:
 			if enemy.has_method("take_damage"):
+				var hp_before = enemy.get("health")
 				enemy.call("take_damage", dmg, player.global_position)
-				create_particles(enemy.global_position + Vector2(0, -10), Color("#FFD881"), 8)
+				var hp_after = enemy.get("health") if is_instance_valid(enemy) else 0
+				var killed := hp_after != null and int(hp_after) <= 0 and (hp_before == null or int(hp_before) > 0)
+				if killed:
+					killed_any = true
+				create_particles(ep + Vector2(0, -10), Color("#FFD881"), 18 if killed else 10)
 				hit_any = true
 
 	if hit_any:
 		AudioFX.sfx(get_tree(), "hit", 1.0, 0.06)
+		if player.has_method("add_camera_shake"):
+			player.call("add_camera_shake", 4.5 if killed_any else 2.2, 0.24 if killed_any else 0.14)
+		trigger_hitstop(0.07 if killed_any else 0.035)
+
+
+## Brief freeze-frame on impact so hits feel weighty.
+func trigger_hitstop(duration: float) -> void:
+	if _headless or hitstop_active or duration <= 0.0:
+		return
+	hitstop_active = true
+	Engine.time_scale = 0.05
+	var timer := get_tree().create_timer(duration, true, false, true)
+	timer.timeout.connect(func() -> void:
+		Engine.time_scale = 1.0
+		hitstop_active = false
+	)
 
 
 func spawn_initial_enemies() -> void:
@@ -127,6 +175,10 @@ func spawn_initial_enemies() -> void:
 
 	spawn_enemy(Vector2(1350, 1050), 2)
 	spawn_enemy(Vector2(220, 1050), 2)
+
+	# Doorstep slimes just south of town so combat can be tried right away.
+	spawn_enemy(Vector2(748, 796), 0)
+	spawn_enemy(Vector2(868, 824), 0)
 
 
 func spawn_enemy(pos: Vector2, enemy_type: int) -> void:
@@ -150,8 +202,14 @@ func _on_enemy_defeated(death_pos: Vector2, xp_reward: int, loot_type: String, e
 	enemy_defeated.emit(enemy_type)
 	add_coins(randi_range(1, 3), true)
 	add_item(loot_type, 1, true)
-	create_particles(death_pos + Vector2(0, -8), Color("#A5DB76") if enemy_type == 0 else (Color("#86D5ED") if enemy_type == 1 else Color("#D094F0")), 14)
-	show_floating_text(death_pos + Vector2(0, -20), "+%d XP  +1 %s" % [xp_reward, loot_type], Color("#E4F6F4"))
+	var bonus_potion := randf() < 0.2
+	if bonus_potion:
+		add_item("Healing Potion", 1, true)
+	create_particles(death_pos + Vector2(0, -8), Color("#A5DB76") if enemy_type == 0 else (Color("#86D5ED") if enemy_type == 1 else Color("#D094F0")), 22)
+	var drop_text := "+%d XP  +1 %s" % [xp_reward, loot_type]
+	if bonus_potion:
+		drop_text += "  +1 Potion"
+	show_floating_text(death_pos + Vector2(0, -20), drop_text, Color("#E4F6F4"))
 
 	var respawn_pos := death_pos
 	var timer := get_tree().create_timer(enemy_respawn_time, false)
@@ -268,7 +326,9 @@ func restore_save_data(data: Dictionary) -> void:
 	experience = maxi(0, int(data.get("experience", 0)))
 	experience_required = maxi(50, int(data.get("experience_required", 100)))
 	weapon_name = str(data.get("weapon_name", "Rusty Wrench"))
-	weapon_damage = maxi(1, int(data.get("weapon_damage", 1)))
+	weapon_damage = maxi(1, int(data.get("weapon_damage", 2)))
+	if weapon_name == "Rusty Wrench":
+		weapon_damage = maxi(weapon_damage, 2)
 	var saved_inv: Dictionary = data.get("inventory", {})
 	if not saved_inv.is_empty():
 		inventory = saved_inv.duplicate(true)

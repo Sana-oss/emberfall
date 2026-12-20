@@ -8,13 +8,14 @@ signal boss_health_changed(current: int, maximum: int)
 @export var arena_center := Vector2(808, 1050)
 @export var arena_radius := 210.0
 
-var max_health := 40
-var health := 40
+var max_health := 24
+var health := 24
 var damage := 2
 var move_speed := 46.0
 
 var hurt_timer := 0.0
 var action_timer := 1.8
+var windup_timer := 0.0
 var charge_timer := 0.0
 var charge_dir := Vector2.DOWN
 var shockwave_timer := 0.0
@@ -81,21 +82,32 @@ func _physics_process(delta: float) -> void:
 	var dist := global_position.distance_to(player.global_position)
 	var dir := global_position.direction_to(player.global_position)
 
+	if windup_timer > 0.0:
+		windup_timer -= delta
+		velocity = Vector2.ZERO
+		if windup_timer <= 0.0:
+			charge_timer = 0.5
+			AudioFX.sfx(get_tree(), "gear_volley", 0.9, 0.05)
+		queue_redraw()
+		return
+
 	if charge_timer > 0.0:
 		charge_timer -= delta
 		velocity = charge_dir * (165.0 if enraged else 135.0)
 		move_and_slide()
 		if dist < 34.0:
-			player.call("take_damage", damage, global_position)
+			player.call("take_damage", 1, global_position)
 		queue_redraw()
 		return
 
 	action_timer -= delta
 	if action_timer <= 0.0 and dist < 240.0:
 		if dist > 65.0:
+			# Telegraph the charge: stop, flash, and show a growing arrow.
 			charge_dir = dir
-			charge_timer = 0.55
+			windup_timer = 0.52 if enraged else 0.66
 			action_timer = 2.2 if enraged else 3.0
+			AudioFX.sfx(get_tree(), "boss_hit", 0.7, 0.04)
 		else:
 			shockwave_timer = 0.45
 			AudioFX.sfx(get_tree(), "pulse_explode", 0.82, 0.05)
@@ -148,6 +160,8 @@ func _draw() -> void:
 	var bob := sin(elapsed * (6.0 if enraged else 3.2)) * 2.0
 	var body_col := Color.WHITE if hurt_timer > 0.0 else STEEL
 	var core_col := CORE_RAGE if enraged else CORE_NORMAL
+	if windup_timer > 0.0 and int(elapsed * 20.0) % 2 == 0:
+		core_col = Color("#FFF1CF")
 
 	# Shockwave ring
 	if shockwave_timer > 0.0:
@@ -196,7 +210,13 @@ func _draw() -> void:
 
 	draw_set_transform(Vector2.ZERO)
 
-	# Charge telegraph arrow
-	if charge_timer > 0.0:
+	# Charge telegraph arrow (pulsing during windup, steady while charging)
+	if windup_timer > 0.0:
+		var pulse := 0.55 + 0.35 * absf(sin(elapsed * 24.0))
+		var reach := 62.0 * (1.0 - clampf(windup_timer / 0.7, 0.0, 1.0) * 0.35)
+		draw_line(Vector2(0, -24), Vector2(0, -24) + charge_dir * reach, Color(1.0, 0.35, 0.25, pulse), 3.0)
+		draw_line(Vector2(0, -24), Vector2(0, -24) + charge_dir * reach * 0.55, Color(1.0, 0.82, 0.45, pulse), 2.0)
+		draw_circle(Vector2(0, -24) + charge_dir * reach, 4.0, Color(1.0, 0.35, 0.25, pulse))
+	elif charge_timer > 0.0:
 		draw_line(Vector2(0, -24), Vector2(0, -24) + charge_dir * 42.0, Color(1.0, 0.35, 0.25, 0.65), 2.0)
 

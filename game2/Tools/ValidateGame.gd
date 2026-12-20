@@ -23,6 +23,11 @@ func validate() -> void:
 		"Objects/Player",
 		"Objects/Player/Camera2D",
 		"Objects/PumpStation",
+		"Whisperwood",
+		"Whisperwood/Grass",
+		"Whisperwood/Roads",
+		"Whisperwood/Water",
+		"WhisperwoodWilds",
 		"DayNightCycle",
 		"LightingManager",
 		"CombatManager",
@@ -123,12 +128,17 @@ func validate() -> void:
 		push_error("CompanionHUD references not connected.")
 		errors += 1
 
+	var wilds = world.get_node("WhisperwoodWilds")
+	if wilds.player == null or wilds.objects == null or wilds.combat_manager == null:
+		push_error("WhisperwoodWilds references not connected.")
+		errors += 1
+
 	var audio = world.get_node("AudioManager")
-	if audio.game_director == null or audio.chapter_two == null or audio.chapter_three == null or audio.interior_system == null:
+	if audio.game_director == null or audio.chapter_two == null or audio.chapter_three == null or audio.interior_system == null or audio.whisperwood == null:
 		push_error("AudioManager references not connected.")
 		errors += 1
 
-	var music_tracks := ["title", "mossbrook", "interior", "lab", "vesper", "boss_guardian", "boss_chronos", "victory"]
+	var music_tracks := ["title", "mossbrook", "interior", "lab", "vesper", "wilds", "boss_guardian", "boss_chronos", "victory"]
 	for track in music_tracks:
 		if not bool(audio.call("has_music", track)):
 			push_error("Missing music track: " + track)
@@ -159,6 +169,7 @@ func validate() -> void:
 
 	var ground = world.get_node("Grass")
 	print("GROUND CELLS: ", ground.get_used_cells().size())
+	print("WHISPERWOOD GROUND CELLS: ", world.get_node("Whisperwood/Grass").get_used_cells().size())
 	print("WORLD OBJECTS: ", world.get_node("Objects").get_child_count())
 
 	world.free()

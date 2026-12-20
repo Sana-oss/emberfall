@@ -13,6 +13,7 @@ var companion
 var interior
 var chapter_two
 var chapter_three
+var whisperwood
 var settings
 var audio
 
@@ -54,7 +55,8 @@ func check_scripts() -> bool:
 		"UI/CompanionHUD",
 		"UI/InventoryUI",
 		"Systems/AudioManager",
-		"Systems/SettingsManager"
+		"Systems/SettingsManager",
+		"World/WhisperwoodWilds"
 	]
 
 	var success := true
@@ -114,6 +116,7 @@ func assemble() -> void:
 	create_interior()
 	create_chapter_two()
 	create_chapter_three()
+	create_whisperwood()
 	create_settings()
 	create_audio()
 	create_hud()
@@ -234,7 +237,7 @@ func create_combat() -> void:
 	combat.player = player
 	combat.objects = objects
 	combat.weapon_name = "Rusty Wrench"
-	combat.weapon_damage = 1
+	combat.weapon_damage = 2
 	combat.respawn_position = Vector2(800, 608)
 
 
@@ -297,6 +300,14 @@ func create_chapter_three() -> void:
 	chapter_three.chapter_two = chapter_two
 
 
+func create_whisperwood() -> void:
+	whisperwood = make_scripted("World/WhisperwoodWilds", "WhisperwoodWilds", world)
+	whisperwood.z_index = -7
+	whisperwood.player = player
+	whisperwood.objects = objects
+	whisperwood.combat_manager = combat
+
+
 func create_settings() -> void:
 	settings = make_scripted("Systems/SettingsManager", "SettingsManager", world)
 	if director != null:
@@ -309,6 +320,7 @@ func create_audio() -> void:
 	audio.chapter_two = chapter_two
 	audio.chapter_three = chapter_three
 	audio.interior_system = interior
+	audio.whisperwood = whisperwood
 
 
 func create_hud() -> void:

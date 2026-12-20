@@ -20,6 +20,7 @@ const MUSIC_TRACKS := [
 	"interior",
 	"lab",
 	"vesper",
+	"wilds",
 	"boss_guardian",
 	"boss_chronos",
 	"victory",
@@ -59,6 +60,7 @@ const SCREEN_SETTINGS := 4
 @export var chapter_two: Node2D
 @export var chapter_three: Node2D
 @export var interior_system: Node2D
+@export var whisperwood: Node2D
 
 var current_music := ""
 var music_playing := false
@@ -193,6 +195,14 @@ func desired_music() -> String:
 		return "lab"
 	if is_instance_valid(interior_system) and bool(interior_system.get("inside")):
 		return "interior"
+	if is_instance_valid(whisperwood):
+		var in_wilds := false
+		if whisperwood.has_method("is_player_in_wilds"):
+			in_wilds = bool(whisperwood.call("is_player_in_wilds"))
+		else:
+			in_wilds = bool(whisperwood.get("in_wilds"))
+		if in_wilds:
+			return "wilds"
 	return "mossbrook"
 
 

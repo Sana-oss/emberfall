@@ -10,6 +10,7 @@ const EXPECTED_MUSIC := [
 	"interior",
 	"lab",
 	"vesper",
+	"wilds",
 	"boss_guardian",
 	"boss_chronos",
 	"victory",
@@ -96,9 +97,9 @@ func run_tests() -> void:
 	check(audio != null and not bool(audio.call("has_sfx", "missing_sfx_xyz")), "Unknown SFX names are rejected")
 	check(audio != null and str(audio.get("current_music")) == "title", "Title music active at boot")
 
-	# 1. Initial enemies spawned
+	# 1. Initial enemies spawned (14 in Mossbrook + 10 in Whisperwood + Slime King)
 	var enemies := get_nodes_in_group("enemies")
-	check(enemies.size() == 12, "Spawned 12 initial slimes (got %d)" % enemies.size())
+	check(enemies.size() == 25, "Spawned 25 initial slimes (got %d)" % enemies.size())
 
 	# 2. Start game and test Pump Station + Terminal + Boss
 	director.call("start_game")
@@ -108,6 +109,77 @@ func run_tests() -> void:
 		audio.call("refresh_music")
 		check(str(audio.get("current_music")) == "mossbrook", "Mossbrook theme after starting game")
 		check(has_cue(audio, "ui_confirm"), "Starting game played ui_confirm")
+
+	# 1b. Combat rebalance: starter wrench, slime HP, doorstep slimes, real kill
+	check(int(combat.get("weapon_damage")) == 2, "Starter Rusty Wrench deals 2 damage")
+	check(int(combat.get("inventory").get("Healing Potion", 0)) == 3, "Player starts with 3 Healing Potions")
+	var doorstep_slimes: Array = []
+	var moss_slimes := 0
+	for e in enemies:
+		if not is_instance_valid(e) or bool(e.get("is_king")):
+			continue
+		if e.global_position.x < 1600.0:
+			if int(e.get("max_health")) == 2:
+				moss_slimes += 1
+			if e.global_position.y > 700.0 and e.global_position.y < 890.0:
+				doorstep_slimes.append(e)
+	check(doorstep_slimes.size() == 2, "Two doorstep slimes wait near the south bridge (got %d)" % doorstep_slimes.size())
+	check(moss_slimes >= 2, "MOSS slimes now have 2 HP")
+	if doorstep_slimes.size() > 0:
+		var target_slime = doorstep_slimes[0]
+		var xp_before := int(combat.get("experience"))
+		var gel_before := int(combat.get("inventory").get("Slime Gel", 0))
+		player.global_position = target_slime.global_position + Vector2(-14, 0)
+		player.facing_direction = Vector2.RIGHT
+		player.set("attack_timer", 0.0)
+		player.call("attack")
+		check(int(target_slime.get("health")) == 0 and bool(target_slime.get("dead")), "One 2-damage wrench swing kills a MOSS slime")
+		check(int(combat.get("experience")) >= xp_before + 15, "Killing a slime grants XP")
+		check(int(combat.get("inventory").get("Slime Gel", 0)) == gel_before + 1, "Killing a slime drops Slime Gel")
+		check(has_cue(audio, "enemy_die"), "Slime death played enemy_die")
+	player.set("attack_timer", 0.0)
+	player.global_position = Vector2(800, 608)
+
+	# 1c. Whisperwood Wilds — second outdoor map east of Mossbrook
+	var wilds = world.get_node_or_null("WhisperwoodWilds")
+	check(wilds != null, "WhisperwoodWilds node exists")
+	var wilds_regular := 0
+	var wilds_king = null
+	for e in get_nodes_in_group("enemies"):
+		if is_instance_valid(e) and e.global_position.x >= 1600.0:
+			if bool(e.get("is_king")):
+				wilds_king = e
+			else:
+				wilds_regular += 1
+	check(wilds_regular == 10, "Whisperwood spawned 10 wild slimes (got %d)" % wilds_regular)
+	check(wilds_king != null, "Slime King mini-boss spawned in Whisperwood")
+	if wilds_king != null:
+		check(int(wilds_king.get("max_health")) == 16, "Slime King has 16 HP")
+	if wilds != null:
+		player.global_position = Vector2(1700, 612)
+		wilds.call("_process", 0.0)
+		check(bool(wilds.get("in_wilds")), "Entering the east gate marks player in Whisperwood Wilds")
+		var cam = player.get_node("Camera2D")
+		check(cam.limit_right == 2880 and cam.limit_bottom == 960, "Camera expands to cover Whisperwood Wilds")
+		if audio != null:
+			audio.call("refresh_music")
+			check(str(audio.get("current_music")) == "wilds", "Whisperwood Wilds theme plays in the wilds")
+		check(not bool(wilds.call("open_rail_chest")), "Old Rail Chest stays locked while Slime King lives")
+		if wilds_king != null:
+			wilds_king.call("take_damage", 999, player.global_position)
+		check(bool(wilds.get("king_defeated")), "Slime King defeat completes the Whisperwood goal")
+		check(int(combat.get("inventory").get("Slime Crown", 0)) == 1, "Slime King grants Slime Crown")
+		player.global_position = Vector2(1600 + 1136, 486)
+		check(bool(wilds.call("open_rail_chest")), "Old Rail Chest opens after Slime King defeat")
+		check(str(combat.get("weapon_name")) == "Railbreaker Wrench" and int(combat.get("weapon_damage")) == 3, "Old Rail Chest grants Railbreaker Wrench (3 DMG)")
+		check(not bool(wilds.call("open_rail_chest")), "Old Rail Chest cannot be opened twice")
+		player.global_position = Vector2(800, 608)
+		wilds.call("_process", 0.0)
+		check(not bool(wilds.get("in_wilds")), "Returning to Mossbrook leaves Whisperwood Wilds")
+		check(cam.limit_right == 1600 and cam.limit_bottom == 1200, "Camera limits restore in Mossbrook")
+		if audio != null:
+			audio.call("refresh_music")
+			check(str(audio.get("current_music")) == "mossbrook", "Mossbrook theme resumes after leaving the wilds")
 
 	pump.call("repair")
 	check(bool(pump.get("repaired")), "Pump station repaired")
@@ -125,6 +197,11 @@ func run_tests() -> void:
 	var boss = director.get("active_boss")
 	check(is_instance_valid(boss), "Boss instance active")
 	if is_instance_valid(boss):
+		check(int(boss.get("max_health")) == 24, "Guardian MK-01 rebalanced to 24 HP")
+		player.global_position = Vector2(808, 900)
+		director.call("_process", 0.0)
+		check(bool(director.get("arena_tip_shown")), "Arena tip shown when approaching Guardian MK-01")
+		player.global_position = Vector2(800, 608)
 		boss.call("take_damage", 999, player.global_position)
 	check(bool(director.get("chapter_complete")), "Chapter 1 completed upon boss defeat")
 	check(int(combat.get("inventory").get("Ancient Core", 0)) == 1, "Ancient Core granted")
@@ -263,8 +340,13 @@ func run_tests() -> void:
 	ch2.set("chapter_completed", false)
 	ch3.set("chapter_completed", false)
 	ch3.set("boss_defeated", false)
+	if wilds != null:
+		wilds.set("king_defeated", false)
+		wilds.set("chest_opened", false)
 	director.call("load_game")
 	check(bool(companion.get("luma_unlocked")), "Save/load restored Luma unlock")
+	if wilds != null:
+		check(bool(wilds.get("king_defeated")) and bool(wilds.get("chest_opened")), "Save/load restored Whisperwood Wilds progress")
 	check(bool(ch2.get("generator_repaired")), "Save/load restored lab generator")
 	check(bool(ch3.get("chapter_completed")), "Save/load restored Chapter 3 completion")
 	check(bool(ch3.get("boss_defeated")), "Save/load restored Chronos MK-III defeat")

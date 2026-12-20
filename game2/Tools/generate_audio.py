@@ -545,6 +545,47 @@ def music_boss_chronos():
     return build_music(bpm, bars, compose, drive=0.92)
 
 
+def music_wilds():
+    bpm, bars = 100.0, 8
+    prog = [
+        ("E3", ("E4", "G4", "B4")), ("C3", ("C4", "E4", "G4")),
+        ("G2", ("B3", "D4", "G4")), ("D3", ("D4", "F#4", "A4")),
+        ("E3", ("E4", "G4", "B4")), ("C3", ("C4", "E4", "G4")),
+        ("A2", ("A3", "C4", "E4")), ("B2", ("B3", "D#4", "F#4")),
+    ]
+
+    def compose(t, beat, _bars):
+        for bar, (root, chord) in enumerate(prog):
+            bass_line(t, beat, bar, root, [
+                (0.0, 0, 0.45), (1.5, 0, 0.3), (2.0, 7, 0.4),
+                (3.0, 0, 0.4), (3.5, 12, 0.25),
+            ], wave="tri", vol=0.3, decay=5.5, gain=0.9)
+            stab(t, beat, bar, (0.5, 1.5, 2.5, 3.5), chord, dur=0.15, wave="square",
+                 duty=0.125, vol=0.042, decay=13.0, gain=0.88)
+            arp(t, beat, bar, chord, step=0.5, wave="tri", vol=0.042, decay=6.0, gain=0.85)
+            for pos in (0.0, 2.0):
+                kick(t, beat, bar * 4 + pos, vol=0.19)
+            for pos in (1.0, 3.0):
+                snare(t, beat, bar * 4 + pos, seed=bar * 13 + int(pos), vol=0.07)
+            for pos in (0.5, 1.5, 2.5, 3.5):
+                hat(t, beat, bar * 4 + pos, seed=bar * 19 + int(pos * 2), vol=0.034)
+
+        notes = [
+            (0, 0.0, 0.5, "E5"), (0, 0.5, 0.5, "G5"), (0, 1.0, 0.5, "B5"), (0, 1.5, 0.5, "A5"), (0, 2.0, 1.0, "G5"), (0, 3.0, 0.5, "E5"), (0, 3.5, 0.5, "D5"),
+            (1, 0.0, 0.5, "E5"), (1, 0.5, 0.5, "G5"), (1, 1.0, 0.5, "C6"), (1, 1.5, 0.5, "B5"), (1, 2.0, 1.0, "G5"), (1, 3.0, 1.0, "E5"),
+            (2, 0.0, 0.5, "D5"), (2, 0.5, 0.5, "G5"), (2, 1.0, 0.5, "B5"), (2, 1.5, 0.5, "A5"), (2, 2.0, 1.0, "G5"), (2, 3.0, 0.5, "D5"), (2, 3.5, 0.5, "B4"),
+            (3, 0.0, 0.5, "A4"), (3, 0.5, 0.5, "D5"), (3, 1.0, 0.5, "F#5"), (3, 1.5, 0.5, "A5"), (3, 2.0, 1.0, "F#5"), (3, 3.0, 1.0, "D5"),
+            (4, 0.0, 0.5, "E5"), (4, 0.5, 0.5, "G5"), (4, 1.0, 0.5, "B5"), (4, 1.5, 0.5, "D6"), (4, 2.0, 1.0, "B5"), (4, 3.0, 0.5, "A5"), (4, 3.5, 0.5, "G5"),
+            (5, 0.0, 0.5, "E5"), (5, 0.5, 0.5, "G5"), (5, 1.0, 0.5, "C6"), (5, 1.5, 0.5, "E6"), (5, 2.0, 1.0, "C6"), (5, 3.0, 1.0, "G5"),
+            (6, 0.0, 0.5, "A5"), (6, 0.5, 0.5, "C6"), (6, 1.0, 0.5, "E6"), (6, 1.5, 0.5, "C6"), (6, 2.0, 1.0, "A5"), (6, 3.0, 0.5, "G5"), (6, 3.5, 0.5, "E5"),
+            (7, 0.0, 0.5, "F#5"), (7, 0.5, 0.5, "A5"), (7, 1.0, 0.5, "B5"), (7, 1.5, 0.5, "D#6"), (7, 2.0, 1.0, "B5"), (7, 3.0, 1.0, "F#5"),
+        ]
+        melody(t, beat, notes, wave="square", duty=0.25, vol=0.105, decay=3.0, gain=1.0)
+        melody(t, beat, notes, wave="tri", duty=0.5, vol=0.09, decay=2.4, gain=1.0, octave_tri=0.0)
+
+    return build_music(bpm, bars, compose, drive=0.9)
+
+
 def music_victory():
     bpm, bars = 100.0, 4
     prog = [
@@ -1015,6 +1056,7 @@ def main():
         "interior": music_interior,
         "lab": music_lab,
         "vesper": music_vesper,
+        "wilds": music_wilds,
         "boss_guardian": music_boss_guardian,
         "boss_chronos": music_boss_chronos,
         "victory": music_victory,

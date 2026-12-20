@@ -83,7 +83,7 @@ const WEAPONS := {
 	},
 	"steel_wrench": {
 		"name": "Steel Wrench",
-		"damage": 4,
+		"damage": 5,
 		"cooldown": 0.38,
 		"type": "melee",
 		"reach": 29.0,

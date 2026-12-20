@@ -95,11 +95,12 @@ Weapons & Arsenal (Scripts/Combat/WeaponDatabase.gd)
   - Rusty Wrench (starter): 2 DMG, 0.30s swing, RNG 66
   - Copper Wrench (Mira quest, 3 Slime Gel): 2 DMG, fast 0.23s swing, extra knockback, RNG 68
   - Railbreaker Wrench (Whisperwood Old Rail Chest): 3 DMG, 0.30s, longer reach, RNG 76
-  - Steel Wrench (Mira: 5 Scrap + 2 Crystal + 50g): 4 DMG, slower 0.38s swing, RNG 71
+  - Steel Wrench (Mira: 5 Scrap + 2 Crystal + 50g): 5 DMG, slower 0.38s swing, RNG 71
   - Chrono Wrench (Nora, 3 Ancient Gears): 6 DMG, 0.34s swing, wide arc, RNG 76
 - New weapons:
   - Spark Baton (Mira's Weapon Bench: 4 Scrap + 25g): 1 DMG, blazing 0.16s jabs, RNG 53; each hit
-    briefly stuns enemies (yellow sparks over stunned foes; bosses resist most of the stun)
+    briefly stuns enemies (yellow sparks over stunned foes; a per-enemy lockout prevents chain-stunning,
+    and King/bosses resist most of the stun)
   - Signal Lance (Weapon Bench: 5 Scrap + 2 Crystal + 40g): 3 DMG, 0.36s; long narrow 76px thrust
     with heavy knockback that strikes from outside wrench range
   - Rail Maul (Weapon Bench: 8 Scrap + 3 Crystal + 60g): 5 DMG, slow 0.56s slam, RNG 72; wide heavy arc
@@ -158,6 +159,17 @@ Everything is already generated and verified. To regenerate assets/world/scenes/
 
   powershell -ExecutionPolicy Bypass -File "E:\Pixel art\game2\Tools\RebuildEmberfall.ps1"
   godot --headless --path "E:\Pixel art\game2" --script "res://Tools/SmokeTest.gd"
+
+Automated end-to-end playtest (simulated keyboard input, no save files touched):
+
+  godot --headless --fixed-fps 60 --path "E:\Pixel art\game2" --script "res://Tools/Playtest.gd"
+
+It boots to the title screen, presses ENTER to start, walks with WASD/Shift, kills a doorstep slime
+and a Whisperwood slime with SPACE, walks through the east gate into Whisperwood Wilds and back
+(verifying area state, camera limits and music switching), enters Mira's workshop with R, drives the
+Weapon Bench menu with arrow/ENTER/ESC keys to forge Tri-Bolt Prism and Spark Baton, swaps weapons
+with X, unlocks Luma, TAB-switches, swaps modules with X, fires a Tri-Bolt volley with SPACE, and
+toggles pause with P. --fixed-fps 60 keeps movement and fades deterministic.
 
 The rebuild script runs Python (python or py) for STEP 2 to regenerate Audio/Music and Audio/SFX.
 To regenerate audio only:

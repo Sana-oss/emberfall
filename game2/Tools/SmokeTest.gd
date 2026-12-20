@@ -244,6 +244,7 @@ func run_tests() -> void:
 	check(int(combat.get("inventory").get("Metal Scrap", 0)) == scrap_before + 2, "Recycled toxic gel into metal scrap")
 
 	# 3b. Weapon Bench, owned weapon swapping, and per-weapon mechanics
+	check(int(combat.call("get_weapon_data", "steel_wrench").get("damage", 0)) == 5, "Steel Wrench buffed to 5 DMG")
 	interior.call("open_weapon_bench")
 	check(bool(interior.get("weapon_bench_open")), "Weapon bench menu opens")
 	check(bool(player.get("input_locked")), "Player input locks while weapon bench is open")
@@ -286,6 +287,12 @@ func run_tests() -> void:
 	player.call("attack")
 	check(stun_target != null and int(stun_target.get("health")) < 50, "Spark Baton hits for damage")
 	check(stun_target != null and float(stun_target.get("stun_timer")) > 0.0, "Spark Baton stuns slimes on hit")
+	if stun_target != null and is_instance_valid(stun_target):
+		# Simulate the stun ending: the lockout must block an immediate re-stun.
+		stun_target.set("stun_timer", 0.0)
+		stun_target.call("apply_stun", 0.55)
+		check(float(stun_target.get("stun_timer")) <= 0.0, "Spark Baton cannot chain-stun the same enemy")
+		check(float(stun_target.get("stun_lockout")) > 0.0, "Stunned enemy enters stun lockout")
 	check(is_equal_approx(float(player.get("attack_cooldown")), 0.16), "Spark Baton uses fast 0.16s cooldown")
 	check(has_cue(audio, "spark_zap"), "Spark Baton swing played spark_zap")
 	player.set("attack_timer", 0.0)

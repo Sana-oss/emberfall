@@ -26,6 +26,7 @@ var hurt_timer := 0.0
 var attack_cooldown := 0.0
 var hop_time := 0.0
 var stun_timer := 0.0
+var stun_lockout := 0.0
 var patrol_timer := 0.0
 var patrol_dir := Vector2.ZERO
 var dead := false
@@ -96,6 +97,7 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	hop_sfx_timer = maxf(0.0, hop_sfx_timer - delta)
 	stun_timer = maxf(0.0, stun_timer - delta)
+	stun_lockout = maxf(0.0, stun_lockout - delta)
 
 	if get_tree().paused:
 		velocity = Vector2.ZERO
@@ -173,7 +175,12 @@ func take_damage(amount: int, attack_origin: Vector2 = Vector2.ZERO, knockback: 
 func apply_stun(duration: float) -> void:
 	if dead or duration <= 0.0:
 		return
-	stun_timer = maxf(stun_timer, duration * (0.5 if is_king else 1.0))
+	# Brief lockout prevents stun-locking the same slime with fast jabs.
+	if stun_timer > 0.0 or stun_lockout > 0.0:
+		return
+	var applied := duration * (0.5 if is_king else 1.0)
+	stun_timer = applied
+	stun_lockout = applied + (2.0 if is_king else 1.35)
 
 
 func die() -> void:

@@ -15,6 +15,7 @@ var move_speed := 46.0
 
 var hurt_timer := 0.0
 var stun_timer := 0.0
+var stun_lockout := 0.0
 var action_timer := 1.8
 var windup_timer := 0.0
 var charge_timer := 0.0
@@ -63,6 +64,7 @@ func _physics_process(delta: float) -> void:
 	elapsed += delta
 	hurt_timer = maxf(0.0, hurt_timer - delta)
 	stun_timer = maxf(0.0, stun_timer - delta)
+	stun_lockout = maxf(0.0, stun_lockout - delta)
 	shockwave_timer = maxf(0.0, shockwave_timer - delta)
 
 	if get_tree().paused:
@@ -158,7 +160,11 @@ func take_damage(amount: int, attack_origin: Vector2 = Vector2.ZERO, knockback: 
 func apply_stun(duration: float) -> void:
 	if dead or duration <= 0.0:
 		return
-	stun_timer = maxf(stun_timer, duration * 0.3)
+	if stun_timer > 0.0 or stun_lockout > 0.0:
+		return
+	var applied := duration * 0.3
+	stun_timer = applied
+	stun_lockout = applied + 2.6
 
 
 func die() -> void:

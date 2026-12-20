@@ -172,6 +172,8 @@ func run_tests() -> void:
 		player.global_position = Vector2(1600 + 1136, 486)
 		check(bool(wilds.call("open_rail_chest")), "Old Rail Chest opens after Slime King defeat")
 		check(str(combat.get("weapon_name")) == "Railbreaker Wrench" and int(combat.get("weapon_damage")) == 3, "Old Rail Chest grants Railbreaker Wrench (3 DMG)")
+		check(bool(combat.call("has_weapon", "rusty_wrench")) and bool(combat.call("has_weapon", "railbreaker_wrench")), "Railbreaker unlocks into owned weapon collection")
+		check(Array(combat.get("owned_weapons")).size() == 2, "Owned weapons holds Rusty + Railbreaker")
 		check(not bool(wilds.call("open_rail_chest")), "Old Rail Chest cannot be opened twice")
 		player.global_position = Vector2(800, 608)
 		wilds.call("_process", 0.0)
@@ -240,6 +242,89 @@ func run_tests() -> void:
 	interior.call("recycle_materials")
 	check(int(combat.get("inventory").get("Metal Scrap", 0)) == scrap_before + 2, "Recycled toxic gel into metal scrap")
 
+	# 3b. Weapon Bench, owned weapon swapping, and per-weapon mechanics
+	interior.call("open_weapon_bench")
+	check(bool(interior.get("weapon_bench_open")), "Weapon bench menu opens")
+	check(bool(player.get("input_locked")), "Player input locks while weapon bench is open")
+	check(not bool(interior.call("forge_weapon", "rail_maul")), "Weapon bench rejects forging without materials")
+	combat.call("add_item", "Metal Scrap", 4)
+	combat.call("add_coins", 25)
+	check(bool(interior.call("forge_weapon", "spark_baton")), "Forged Spark Baton at weapon bench")
+	check(bool(combat.call("has_weapon", "spark_baton")), "Spark Baton added to owned weapons")
+	check(str(combat.get("weapon_name")) == "Spark Baton" and int(combat.get("weapon_damage")) == 1, "Spark Baton auto-equips with 1 DMG")
+	check(not bool(interior.call("forge_weapon", "spark_baton")), "Cannot forge an already owned weapon")
+	check(bool(combat.call("cycle_weapon")), "Weapon swap cycles owned weapons")
+	check(str(combat.get("weapon_name")) == "Rusty Wrench" and int(combat.get("weapon_damage")) == 2, "Cycling weapons updates equipped name and damage")
+	check(has_cue(audio, "switch"), "Swapping weapons played switch cue")
+	combat.call("add_item", "Metal Scrap", 13)
+	combat.call("add_item", "Energy Crystal", 5)
+	combat.call("add_coins", 100)
+	check(bool(interior.call("forge_weapon", "signal_lance")), "Forged Signal Lance at weapon bench")
+	check(bool(interior.call("forge_weapon", "rail_maul")), "Forged Rail Maul at weapon bench")
+	interior.call("close_weapon_bench")
+	check(not bool(interior.get("weapon_bench_open")) and not bool(player.get("input_locked")), "Weapon bench closes and unlocks player")
+	player.set("attack_timer", 0.0)
+
+	# Spark Baton: fast 1 DMG jabs that stun
+	combat.call("equip_weapon", "spark_baton")
+	combat.call("spawn_enemy", Vector2(812, 606), 0)
+	var stun_target = null
+	for e in get_nodes_in_group("enemies"):
+		if is_instance_valid(e) and e.global_position.distance_to(Vector2(812, 606)) < 2.0:
+			stun_target = e
+	if stun_target != null:
+		# Give the target plenty of HP so it survives one jab for the stun check.
+		stun_target.set("max_health", 50)
+		stun_target.set("health", 50)
+	player.global_position = Vector2(800, 608)
+	player.facing_direction = Vector2.RIGHT
+	player.set("attack_timer", 0.0)
+	player.call("attack")
+	check(stun_target != null and int(stun_target.get("health")) < 50, "Spark Baton hits for damage")
+	check(stun_target != null and float(stun_target.get("stun_timer")) > 0.0, "Spark Baton stuns slimes on hit")
+	check(is_equal_approx(float(player.get("attack_cooldown")), 0.16), "Spark Baton uses fast 0.16s cooldown")
+	player.set("attack_timer", 0.0)
+	if stun_target != null and is_instance_valid(stun_target):
+		stun_target.call("take_damage", 99, Vector2.ZERO)
+
+	# Signal Lance: long 76px thrust that kills from outside wrench range
+	combat.call("equip_weapon", "signal_lance")
+	combat.call("spawn_enemy", Vector2(878, 606), 0)
+	var lance_target = null
+	for e in get_nodes_in_group("enemies"):
+		if is_instance_valid(e) and e.global_position.distance_to(Vector2(878, 606)) < 2.0:
+			lance_target = e
+	player.global_position = Vector2(800, 608)
+	player.facing_direction = Vector2.RIGHT
+	player.set("attack_timer", 0.0)
+	player.call("attack")
+	check(lance_target != null and bool(lance_target.get("dead")), "Signal Lance hits a slime 78px away")
+	check(is_equal_approx(float(player.get("attack_cooldown")), 0.36), "Signal Lance uses 0.36s cooldown")
+	player.set("attack_timer", 0.0)
+
+	# Rail Maul: slow heavy slam whose shockwave also kills a nearby slime
+	combat.call("equip_weapon", "rail_maul")
+	combat.call("spawn_enemy", Vector2(824, 606), 0)
+	combat.call("spawn_enemy", Vector2(874, 606), 0)
+	var maul_a = null
+	var maul_b = null
+	for e in get_nodes_in_group("enemies"):
+		if not is_instance_valid(e):
+			continue
+		if e.global_position.distance_to(Vector2(824, 606)) < 2.0:
+			maul_a = e
+		elif e.global_position.distance_to(Vector2(874, 606)) < 2.0:
+			maul_b = e
+	player.global_position = Vector2(800, 608)
+	player.facing_direction = Vector2.RIGHT
+	player.set("attack_timer", 0.0)
+	player.call("attack")
+	check(maul_a != null and bool(maul_a.get("dead")), "Rail Maul crushes its primary target")
+	check(maul_b != null and bool(maul_b.get("dead")), "Rail Maul shockwave kills a slime outside the primary hit")
+	check(is_equal_approx(float(player.get("attack_cooldown")), 0.56), "Rail Maul uses slow 0.56s cooldown")
+	player.set("attack_timer", 0.0)
+	combat.call("equip_weapon", "railbreaker_wrench")
+
 	# 4. Chapter 2 lab entry + Luma unlock + character switching + EnergyPulse
 	ch2.call("enter_laboratory")
 	check(bool(ch2.get("inside_lab")), "Entered Underground Station 07 lab")
@@ -257,6 +342,10 @@ func run_tests() -> void:
 	companion.call("switch_character")
 	check(bool(companion.call("is_luma")), "Switched active character to Luma")
 	check(bool(companion.call("try_energy_pulse", Vector2.RIGHT)), "Luma fired EnergyPulse")
+	companion.set("switch_cooldown", 0.0)
+	player.set("attack_timer", 0.0)
+	companion.call("switch_character")
+	check(not bool(companion.call("is_luma")), "Switched active character back to Kai")
 
 	# 5. Puzzles unlock security door & spawn drones
 	ch2.call("on_device_activated", "relay_a")
@@ -292,6 +381,42 @@ func run_tests() -> void:
 	ch3.call("use_market_stall", "stall_battery")
 	check(int(combat.get("inventory").get("Battery", 0)) == bat_before + 1, "Crafted Battery at Tinker stall")
 	check(has_cue(audio, "craft"), "Tinker stall crafting played craft")
+
+	# Gear Boomerang at the Tinker stall (Battery + Energy Crystal + 45g)
+	combat.call("add_item", "Battery", 1)
+	combat.call("add_item", "Energy Crystal", 1)
+	combat.call("add_coins", 45)
+	ch3.call("use_market_stall", "stall_boomerang")
+	check(bool(combat.call("has_weapon", "gear_boomerang")), "Tinker stall unlocks Gear Boomerang")
+	check(str(combat.get("weapon_name")) == "Gear Boomerang" and int(combat.get("weapon_damage")) == 2, "Gear Boomerang equips with 2 DMG")
+
+	# Fire the boomerang at two slimes lined up ahead and step the projectile
+	player.global_position = Vector2(800, 708)
+	player.facing_direction = Vector2.RIGHT
+	combat.call("spawn_enemy", Vector2(840, 706), 0)
+	combat.call("spawn_enemy", Vector2(890, 706), 0)
+	var boom_a = null
+	var boom_b = null
+	for e in get_nodes_in_group("enemies"):
+		if not is_instance_valid(e):
+			continue
+		if e.global_position.distance_to(Vector2(840, 706)) < 2.0:
+			boom_a = e
+		elif e.global_position.distance_to(Vector2(890, 706)) < 2.0:
+			boom_b = e
+	player.set("attack_timer", 0.0)
+	player.call("attack")
+	var boomerang = world.get_node("Objects").get_node_or_null("GearBoomerang")
+	check(boomerang != null, "Gear Boomerang projectile spawned on attack")
+	if boomerang != null:
+		for step in 240:
+			if not is_instance_valid(boomerang) or boomerang.is_queued_for_deletion():
+				break
+			boomerang.call("_physics_process", 1.0 / 60.0)
+	check(boom_a != null and bool(boom_a.get("dead")) and boom_b != null and bool(boom_b.get("dead")), "Gear Boomerang hits both slimes on its flight")
+	check(not is_instance_valid(boomerang) or boomerang.is_queued_for_deletion(), "Gear Boomerang returns to the player and despawns")
+	check(is_equal_approx(float(player.get("attack_cooldown")), 0.42), "Gear Boomerang uses 0.42s cooldown")
+	player.set("attack_timer", 0.0)
 
 	# Fishing pond
 	ch3.call("go_fishing")
@@ -351,6 +476,11 @@ func run_tests() -> void:
 	check(bool(ch3.get("chapter_completed")), "Save/load restored Chapter 3 completion")
 	check(bool(ch3.get("boss_defeated")), "Save/load restored Chronos MK-III defeat")
 	check(bool(player.get_meta("opened_chests", {}).get("home_chest", false)), "Save/load restored opened chests")
+	check(Array(combat.get("owned_weapons")).size() == 7, "Save/load restored all 7 owned weapons")
+	check(bool(combat.call("has_weapon", "spark_baton")) and bool(combat.call("has_weapon", "gear_boomerang")), "Save/load kept crafted weapons in collection")
+	check(str(combat.get("equipped_weapon")) == "chrono_wrench" and int(combat.get("weapon_damage")) == 6, "Save/load kept Chrono Wrench equipped")
+	check(bool(combat.call("cycle_weapon")) and str(combat.get("weapon_name")) == "Rusty Wrench", "Weapon swap wraps around after load")
+	combat.call("equip_weapon", "chrono_wrench")
 	check(player.global_position.distance_to(Vector2(732, 868)) < 2.0, "Save/load placed city save outside Express Platform")
 	if audio != null:
 		check(has_cue(audio, "load"), "Loading played load cue")

@@ -7,6 +7,7 @@ signal died
 signal respawned
 
 const AudioFX = preload("res://Scripts/Systems/AudioManager.gd")
+const WeaponDB = preload("res://Scripts/Combat/WeaponDatabase.gd")
 
 @export var max_health := 6
 @export var walk_speed := 92.0
@@ -17,6 +18,8 @@ var health := 6
 var facing_direction := Vector2.DOWN
 
 var attack_timer := 0.0
+var attack_cooldown := 0.30
+var weapon_id := "rusty_wrench"
 var dodge_timer := 0.0
 var dodge_cooldown := 0.0
 var invulnerable_timer := 0.0
@@ -65,6 +68,11 @@ func set_input_locked(locked: bool) -> void:
 	input_locked = locked
 	if locked:
 		velocity = Vector2.ZERO
+
+
+func set_weapon(id: String) -> void:
+	weapon_id = id
+	queue_redraw()
 
 
 func add_camera_shake(strength: float, duration: float) -> void:
@@ -228,12 +236,15 @@ func attack() -> void:
 
 		if fired:
 			attack_timer = 0.30
+			attack_cooldown = 0.30
 
 		return
 
-	attack_timer = 0.30
+	var data := WeaponDB.get_weapon(weapon_id)
+	attack_cooldown = float(data.get("cooldown", 0.30))
+	attack_timer = attack_cooldown
 
-	AudioFX.sfx(get_tree(), "swing", 1.0, 0.08)
+	AudioFX.sfx(get_tree(), "swing", float(data.get("swing_pitch", 1.0)), 0.08)
 	attack_requested.emit(facing_direction)
 
 	queue_redraw()
@@ -320,26 +331,74 @@ func _draw() -> void:
 			Color(0.92, 0.85, 0.72, 0.25)
 		)
 
-	# Kai's wrench swing arc during melee attack
-	if attack_timer > 0.08:
-		var t := clampf((0.30 - attack_timer) / 0.22, 0.0, 1.0)
-		var base_angle := facing_direction.angle()
-		var swing_angle := base_angle + lerpf(-1.35, 1.35, t)
-		var center := Vector2(0, -10)
+	# Weapon-specific attack visual
+	if attack_timer > 0.0:
+		_draw_weapon_attack(WeaponDB.get_weapon(weapon_id))
 
-		draw_arc(
-			center,
-			27.0,
-			base_angle - 1.3,
-			swing_angle,
-			16,
-			Color(1.0, 0.86, 0.56, (1.0 - t * 0.7) * 0.85),
-			3.0
-		)
 
-		var tip := center + Vector2(cos(swing_angle), sin(swing_angle)) * 28.0
-		draw_line(center, tip, Color("#C6CDD4"), 3.0)
-		draw_line(center, center + Vector2(cos(swing_angle), sin(swing_angle)) * 11.0, Color("#B9643D"), 3.0)
+func _draw_weapon_attack(data: Dictionary) -> void:
+	var wtype := str(data.get("type", "melee"))
+	var cd := maxf(attack_cooldown, 0.01)
+	var t := clampf((cd - attack_timer) / cd, 0.0, 1.0)
+	var primary: Color = data.get("primary", Color("#C6CDD4"))
+	var secondary: Color = data.get("secondary", Color("#B9643D"))
+	var base_angle := facing_direction.angle()
+	var center := Vector2(0, -10)
+
+	match wtype:
+		"thrust":
+			var out := clampf(sin(t * PI) * 1.15, 0.0, 1.0)
+			var length := float(data.get("length", 76.0)) * 0.72
+			var tip := center + facing_direction * (8.0 + length * out)
+			draw_line(center, tip, primary, 3.0)
+			draw_line(center, center + facing_direction * (8.0 + length * out * 0.45), secondary, 3.0)
+			var perp := facing_direction.orthogonal() * 3.5
+			draw_colored_polygon(PackedVector2Array([
+				tip + facing_direction * 5.0,
+				tip + perp,
+				tip - perp
+			]), primary)
+			draw_circle(tip, 2.0, Color("#29283B"))
+			if out > 0.25:
+				draw_line(center + facing_direction * 12.0, tip - facing_direction * 8.0, Color(secondary.r, secondary.g, secondary.b, 0.35), 1.0)
+		"thrown":
+			draw_circle(center + facing_direction * 8.0, 4.0, Color(primary.r, primary.g, primary.b, 0.5 * (1.0 - t)))
+		"hammer":
+			_draw_arc_swing(t, base_angle, primary, secondary, 31.0, 1.75, true)
+		_:
+			var baton := weapon_id == "spark_baton"
+			var radius := 20.0 if baton else 27.0
+			var spread := 1.25 if baton else 1.35
+			_draw_arc_swing(t, base_angle, primary, secondary, radius, spread, false)
+			if baton:
+				var swing_angle := base_angle + lerpf(-spread, spread, t)
+				var tip := center + Vector2(cos(swing_angle), sin(swing_angle)) * (radius + 1.0)
+				draw_circle(tip, 4.0 + sin(t * 18.0) * 1.5, Color(secondary.r, secondary.g, secondary.b, 0.35))
+
+
+func _draw_arc_swing(t: float, base_angle: float, primary: Color, secondary: Color, radius: float, spread: float, is_hammer: bool) -> void:
+	var swing_angle := base_angle + lerpf(-spread, spread, t)
+	var center := Vector2(0, -10)
+	var arc_color := secondary if is_hammer else Color(1.0, 0.86, 0.56)
+	draw_arc(
+		center,
+		radius,
+		base_angle - spread,
+		swing_angle,
+		16,
+		Color(arc_color.r, arc_color.g, arc_color.b, (1.0 - t * 0.7) * 0.8),
+		3.0
+	)
+	var dir := Vector2(cos(swing_angle), sin(swing_angle))
+	var tip := center + dir * (radius + 1.0)
+	if is_hammer:
+		draw_line(center, tip, Color("#8D7659"), 4.0)
+		draw_rect(Rect2(tip - Vector2(5, 5), Vector2(10, 10)), Color("#29283B"))
+		draw_rect(Rect2(tip - Vector2(3.5, 3.5), Vector2(7, 7)), primary)
+		draw_rect(Rect2(tip - Vector2(3.5, 3.5), Vector2(7, 2)), secondary)
+	else:
+		draw_line(center, tip, primary, 3.0)
+		draw_line(center, center + dir * 11.0, secondary, 3.0)
 		draw_circle(tip, 4.0, Color("#29283B"))
-		draw_circle(tip, 2.5, Color("#DCE2E8"))
+		draw_circle(tip, 2.5, primary.lightened(0.25))
 

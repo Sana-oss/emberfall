@@ -23,6 +23,7 @@ var health := 12
 var home_position := Vector2.ZERO
 var attack_timer := 1.2
 var hurt_timer := 0.0
+var stun_timer := 0.0
 var warning_timer := 0.0
 var elapsed := 0.0
 
@@ -79,6 +80,12 @@ func _physics_process(delta: float) -> void:
 		0.0,
 		attack_timer - delta
 	)
+
+	stun_timer = maxf(0.0, stun_timer - delta)
+	if stun_timer > 0.0:
+		velocity = Vector2.ZERO
+		queue_redraw()
+		return
 
 	var distance := global_position.distance_to(
 		player.global_position
@@ -172,7 +179,7 @@ func fire_projectile() -> void:
 	projectile.source = self
 
 
-func take_damage(amount: int, attack_origin: Vector2) -> void:
+func take_damage(amount: int, attack_origin: Vector2, knockback: float = -1.0) -> void:
 	if dead:
 		return
 
@@ -185,14 +192,21 @@ func take_damage(amount: int, attack_origin: Vector2) -> void:
 		amount
 	)
 
+	var force := 75.0 if knockback < 0.0 else knockback * 0.8
 	velocity = attack_origin.direction_to(
 		global_position
-	) * 75.0
+	) * force
 
 	if health <= 0:
 		die()
 
 	queue_redraw()
+
+
+func apply_stun(duration: float) -> void:
+	if dead or duration <= 0.0:
+		return
+	stun_timer = maxf(stun_timer, duration * 0.7)
 
 
 func die() -> void:

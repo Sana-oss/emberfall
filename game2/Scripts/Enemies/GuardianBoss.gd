@@ -14,6 +14,7 @@ var damage := 2
 var move_speed := 46.0
 
 var hurt_timer := 0.0
+var stun_timer := 0.0
 var action_timer := 1.8
 var windup_timer := 0.0
 var charge_timer := 0.0
@@ -61,10 +62,17 @@ func _physics_process(delta: float) -> void:
 
 	elapsed += delta
 	hurt_timer = maxf(0.0, hurt_timer - delta)
+	stun_timer = maxf(0.0, stun_timer - delta)
 	shockwave_timer = maxf(0.0, shockwave_timer - delta)
 
 	if get_tree().paused:
 		velocity = Vector2.ZERO
+		queue_redraw()
+		return
+
+	if stun_timer > 0.0:
+		velocity = velocity.move_toward(Vector2.ZERO, 240.0 * delta)
+		move_and_slide()
 		queue_redraw()
 		return
 
@@ -127,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func take_damage(amount: int, attack_origin: Vector2 = Vector2.ZERO) -> void:
+func take_damage(amount: int, attack_origin: Vector2 = Vector2.ZERO, knockback: float = -1.0) -> void:
 	if dead or amount <= 0:
 		return
 
@@ -138,12 +146,19 @@ func take_damage(amount: int, attack_origin: Vector2 = Vector2.ZERO) -> void:
 	boss_health_changed.emit(health, max_health)
 
 	if attack_origin != Vector2.ZERO:
-		velocity = attack_origin.direction_to(global_position) * 45.0
+		var force := 45.0 if knockback < 0.0 else knockback * 0.45
+		velocity = attack_origin.direction_to(global_position) * force
 		move_and_slide()
 
 	if health <= 0:
 		die()
 	queue_redraw()
+
+
+func apply_stun(duration: float) -> void:
+	if dead or duration <= 0.0:
+		return
+	stun_timer = maxf(stun_timer, duration * 0.3)
 
 
 func die() -> void:

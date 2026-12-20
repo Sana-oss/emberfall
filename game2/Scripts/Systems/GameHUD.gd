@@ -3,6 +3,7 @@ extends Control
 @export var player: CharacterBody2D
 @export var day_night_cycle: CanvasModulate
 @export var pump_station: StaticBody2D
+@export var combat_manager: Node
 
 const PANEL := Color("#29283B")
 const BORDER := Color("#8D7659")
@@ -36,21 +37,24 @@ func _draw() -> void:
 	for i in range(max_hp):
 		heart(15.0 + i * 16.0, 17.0, i < hp)
 
-	# Top-right day/time badge
+	# Top-right day/time + equipped weapon badge
 	if day_night_cycle != null:
-		draw_rect(Rect2(372, 8, 100, 30), Color(PANEL, 0.94))
-		draw_rect(Rect2(372, 8, 100, 30), BORDER, false, 1.0)
+		draw_rect(Rect2(372, 8, 100, 42), Color(PANEL, 0.94))
+		draw_rect(Rect2(372, 8, 100, 42), BORDER, false, 1.0)
 		var day_num := int(day_night_cycle.get("current_day"))
 		var time_str := str(day_night_cycle.call("get_time_string"))
-		draw_string(font, Vector2(380, 21), "DAY %d" % day_num, HORIZONTAL_ALIGNMENT_LEFT, 84, 9, GOLD)
-		draw_string(font, Vector2(380, 33), time_str, HORIZONTAL_ALIGNMENT_LEFT, 84, 9, TEXT)
+		draw_string(font, Vector2(380, 19), "DAY %d" % day_num, HORIZONTAL_ALIGNMENT_LEFT, 84, 9, GOLD)
+		draw_string(font, Vector2(380, 29), time_str, HORIZONTAL_ALIGNMENT_LEFT, 84, 9, TEXT)
+		if is_instance_valid(combat_manager):
+			var weapon := str(combat_manager.get("weapon_name"))
+			draw_string(font, Vector2(380, 42), weapon, HORIZONTAL_ALIGNMENT_LEFT, 88, 7, Color("#65E8D6"))
 
 	# Subtle compact controls hint at bottom (hidden inside dialogue, lab, or city)
 	if not bool(player.get_meta("inside_building", false)) and not bool(player.get_meta("inside_lab", false)) and not bool(player.get_meta("inside_city", false)):
 		draw_string(
 			font,
 			Vector2(0, 263),
-			"WASD Move  Space Atk  Q Dodge/Shield  E Talk/Pump  R Enter/Use  F Terminal  H Heal  I Bag  J Quests  P Pause",
+			"WASD Move  Space Atk  Q Dodge/Shield  X Swap  E Talk/Pump  R Enter/Use  F Terminal  H Heal  I Bag  J Quests  P Pause",
 			HORIZONTAL_ALIGNMENT_CENTER,
 			480,
 			7,

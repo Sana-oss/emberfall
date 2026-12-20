@@ -128,6 +128,16 @@ func validate() -> void:
 		push_error("CompanionHUD references not connected.")
 		errors += 1
 
+	var hud_interface = world.get_node("HUD/Interface")
+	if hud_interface.combat_manager == null:
+		push_error("GameHUD combat_manager reference not connected.")
+		errors += 1
+
+	for weapon_script in ["res://Scripts/Combat/WeaponDatabase.gd", "res://Scripts/Combat/GearBoomerang.gd"]:
+		if not ResourceLoader.exists(weapon_script):
+			push_error("Missing weapon script: " + weapon_script)
+			errors += 1
+
 	var wilds = world.get_node("WhisperwoodWilds")
 	if wilds.player == null or wilds.objects == null or wilds.combat_manager == null:
 		push_error("WhisperwoodWilds references not connected.")

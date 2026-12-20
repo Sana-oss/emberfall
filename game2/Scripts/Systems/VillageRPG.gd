@@ -155,12 +155,11 @@ func talk_to_mira() -> void:
 		1:
 			if inv_count("Slime Gel") >= 3:
 				combat_manager.call("remove_item", "Slime Gel", 3)
-				combat_manager.set("weapon_name", "Copper Wrench")
-				combat_manager.set("weapon_damage", 2)
+				combat_manager.call("unlock_weapon", "copper_wrench")
 				combat_manager.call("add_experience", 50)
 				mira_quest_state = 2
 				AudioFX.sfx(get_tree(), "craft")
-				show_dialogue("Mira", "Nice haul! Take this Copper Wrench (+1 DMG). Bring 5 Scrap, 2 Crystals & 50 Gold for Steel!")
+				show_dialogue("Mira", "Nice haul! Take this Copper Wrench (faster swings!). Bring 5 Scrap, 2 Crystals & 50 Gold for Steel!")
 				quest_updated.emit("Mira: Optional Steel Wrench upgrade")
 			else:
 				show_dialogue("Mira", "I need 3 Slime Gel (%d/3). Check south across the wooden bridge." % inv_count("Slime Gel"))
@@ -172,8 +171,7 @@ func talk_to_mira() -> void:
 				combat_manager.call("remove_item", "Metal Scrap", 5)
 				combat_manager.call("remove_item", "Energy Crystal", 2)
 				combat_manager.call("spend_coins", 50)
-				combat_manager.set("weapon_name", "Steel Wrench")
-				combat_manager.set("weapon_damage", 4)
+				combat_manager.call("unlock_weapon", "steel_wrench")
 				combat_manager.call("add_experience", 90)
 				mira_quest_state = 3
 				AudioFX.sfx(get_tree(), "craft")
@@ -182,7 +180,7 @@ func talk_to_mira() -> void:
 			else:
 				show_dialogue("Mira", "Steel Wrench: %d/5 Scrap, %d/2 Crystal, %d/50 Gold. Try my workshop recycler with [R]! It makes Guardian MK-01 much easier." % [scrap, crystals, coins])
 		_:
-			show_dialogue("Mira", "Head inside my workshop with [R] to craft potions or recycle Toxic Gel.")
+			show_dialogue("Mira", "My workshop's Weapon Bench [R] forges the Spark Baton, Signal Lance & Rail Maul. Press X to swap weapons!")
 
 
 func talk_to_otis() -> void:

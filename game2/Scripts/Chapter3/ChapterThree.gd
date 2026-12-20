@@ -38,8 +38,11 @@ const MARKET_STALLS := [
 	{"id": "stall_potion", "label": "Apothecary: Healing Potion (7g)", "pos": Vector2(120, 250)},
 	{"id": "stall_copper", "label": "Minerals: Copper Ore (6g)", "pos": Vector2(240, 250)},
 	{"id": "stall_battery", "label": "Tinker: Craft Battery (1 Crystal + 2 Ore)", "pos": Vector2(360, 250)},
-	{"id": "stall_noodles", "label": "Noodle Cart: Full Heal (5g)", "pos": Vector2(480, 250)}
+	{"id": "stall_noodles", "label": "Noodle Cart: Full Heal (5g)", "pos": Vector2(480, 250)},
+	{"id": "stall_boomerang", "label": "Tinker: Gear Boomerang (1 Battery + 1 Crystal + 45g)", "pos": Vector2(600, 250)}
 ]
+
+const WeaponDB = preload("res://Scripts/Combat/WeaponDatabase.gd")
 
 var inside_city := false
 var visited_city := false
@@ -393,8 +396,7 @@ func talk_to_nora() -> void:
 			var gears := inv_count("Ancient Gear")
 			if gears >= 3:
 				combat_manager.call("remove_item", "Ancient Gear", 3)
-				combat_manager.set("weapon_name", "Chrono Wrench")
-				combat_manager.set("weapon_damage", 6)
+				combat_manager.call("unlock_weapon", "chrono_wrench")
 				AudioFX.sfx(get_tree(), "craft")
 				combat_manager.call("add_coins", 120, true)
 				combat_manager.call("add_item", "Railway Ticket", 1, true)
@@ -448,6 +450,21 @@ func use_market_stall(id: String) -> void:
 			else:
 				AudioFX.sfx(get_tree(), "ui_cancel")
 				show_message("Need 5 Gold for City Noodles.")
+		"stall_boomerang":
+			var cost: Dictionary = WeaponDB.BOOMERANG_COST
+			if bool(combat_manager.call("has_weapon", "gear_boomerang")):
+				AudioFX.sfx(get_tree(), "ui_cancel")
+				show_message("You already own the Gear Boomerang!")
+			elif inv_count("Battery") >= int(cost["battery"]) and inv_count("Energy Crystal") >= int(cost["crystal"]) and int(combat_manager.get("coins")) >= int(cost["coins"]):
+				combat_manager.call("remove_item", "Battery", int(cost["battery"]))
+				combat_manager.call("remove_item", "Energy Crystal", int(cost["crystal"]))
+				combat_manager.call("spend_coins", int(cost["coins"]))
+				AudioFX.sfx(get_tree(), "craft")
+				combat_manager.call("unlock_weapon", "gear_boomerang")
+				show_message("Tinker built the Gear Boomerang! Press X to swap weapons.")
+			else:
+				AudioFX.sfx(get_tree(), "ui_cancel")
+				show_message("Gear Boomerang needs 1 Battery + 1 Energy Crystal + 45 Gold.")
 
 
 func go_fishing() -> void:
@@ -748,7 +765,7 @@ func _draw() -> void:
 		var sy := sp.y - 36
 		rect(sx, sy, 80, 42, OUTLINE)
 		rect(sx + 2, sy + 2, 76, 38, Color("#7D4E35"))
-		var stripe: Color = [Color("#C9524C"), Color("#4B8FB3"), Color("#C99242"), Color("#529972")][i]
+		var stripe: Color = [Color("#C9524C"), Color("#4B8FB3"), Color("#C99242"), Color("#529972"), Color("#7A5FA8")][i % 5]
 		for k in range(8):
 			rect(sx + 2 + k * 9.5, sy - 6, 9, 14, stripe if k % 2 == 0 else Color("#F5E7C9"))
 	for lx in range(60, 540, 60):

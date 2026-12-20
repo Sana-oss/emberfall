@@ -25,6 +25,7 @@ var home_position := Vector2.ZERO
 var hurt_timer := 0.0
 var attack_cooldown := 0.0
 var hop_time := 0.0
+var stun_timer := 0.0
 var patrol_timer := 0.0
 var patrol_dir := Vector2.ZERO
 var dead := false
@@ -94,6 +95,7 @@ func _physics_process(delta: float) -> void:
 	hurt_timer = maxf(0.0, hurt_timer - delta)
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	hop_sfx_timer = maxf(0.0, hop_sfx_timer - delta)
+	stun_timer = maxf(0.0, stun_timer - delta)
 
 	if get_tree().paused:
 		velocity = Vector2.ZERO
@@ -103,6 +105,11 @@ func _physics_process(delta: float) -> void:
 	if hurt_timer > 0.0:
 		velocity = velocity.move_toward(Vector2.ZERO, 220.0 * delta)
 		move_and_slide()
+		queue_redraw()
+		return
+
+	if stun_timer > 0.0:
+		velocity = Vector2.ZERO
 		queue_redraw()
 		return
 
@@ -144,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func take_damage(amount: int, attack_origin: Vector2 = Vector2.ZERO) -> void:
+func take_damage(amount: int, attack_origin: Vector2 = Vector2.ZERO, knockback: float = -1.0) -> void:
 	if dead or amount <= 0:
 		return
 
@@ -153,12 +160,20 @@ func take_damage(amount: int, attack_origin: Vector2 = Vector2.ZERO) -> void:
 	damage_received.emit(global_position + Vector2(0, -18), amount)
 
 	if attack_origin != Vector2.ZERO:
-		var knockback := 30.0 if is_king else 55.0
-		velocity = attack_origin.direction_to(global_position) * knockback
+		var force := 30.0 if is_king else 55.0
+		if knockback >= 0.0:
+			force = knockback * (0.55 if is_king else 1.0)
+		velocity = attack_origin.direction_to(global_position) * force
 
 	if health <= 0:
 		die()
 	queue_redraw()
+
+
+func apply_stun(duration: float) -> void:
+	if dead or duration <= 0.0:
+		return
+	stun_timer = maxf(stun_timer, duration * (0.5 if is_king else 1.0))
 
 
 func die() -> void:
@@ -236,4 +251,11 @@ func _draw() -> void:
 
 	if is_king and font != null:
 		draw_string(font, Vector2(-36, -45), "SLIME KING", HORIZONTAL_ALIGNMENT_CENTER, 72, 7, Color("#FFD881"))
+
+	if stun_timer > 0.0:
+		var spark_y := -34.0 if is_king else -22.0
+		for i in 3:
+			var a := hop_time * 2.2 + i * TAU / 3.0
+			var sp := Vector2(cos(a) * 10.0, spark_y + sin(a) * 3.0)
+			draw_rect(Rect2(sp - Vector2(2, 2), Vector2(4, 4)), Color("#FFE27A"))
 

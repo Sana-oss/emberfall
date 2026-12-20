@@ -20,7 +20,8 @@ CONTROLS
 --------
 W A S D / Arrow Keys : Move (or navigate inventory slots)
 Shift                : Run
-Space                : Attack (Kai: Wrench melee / Luma: Energy Pulse)
+Space                : Attack (Kai: equipped weapon / Luma: Energy Pulse)
+X                    : Swap equipped weapon (cycles owned weapons; also works in Inventory)
 Q                    : Kai Dodge Roll / Luma Energy Shield
 Tab                  : Switch between Kai and Luma (once unlocked in Chapter 2)
 E                    : Talk to NPCs (Mira, Otis, Bruno) / Repair Pump Station
@@ -86,8 +87,33 @@ Chapter 3 — Vesper City ("The City That Never Sleeps")
 - NPCs: Conductor Vex, Sable, Nora, Archivist Orin
 - Full save/load persistence and safe respawn/exit back to Mossbrook
 
+Weapons & Arsenal (Scripts/Combat/WeaponDatabase.gd)
+- Owned weapon collection: every weapon you earn or forge is kept; press X (or X in the Inventory) to
+  cycle between them. The HUD shows the equipped weapon, and the Inventory shows its DMG / SPD / RNG stats
+  plus the next weapon in the cycle. Equipped weapon, damage and owned list persist in saves.
+- Wrenches (reworked with distinct stats):
+  - Rusty Wrench (starter): 2 DMG, 0.30s swing, RNG 66
+  - Copper Wrench (Mira quest, 3 Slime Gel): 2 DMG, fast 0.23s swing, extra knockback, RNG 68
+  - Railbreaker Wrench (Whisperwood Old Rail Chest): 3 DMG, 0.30s, longer reach, RNG 76
+  - Steel Wrench (Mira: 5 Scrap + 2 Crystal + 50g): 4 DMG, slower 0.38s swing, RNG 71
+  - Chrono Wrench (Nora, 3 Ancient Gears): 6 DMG, 0.34s swing, wide arc, RNG 76
+- New weapons:
+  - Spark Baton (Mira's Weapon Bench: 4 Scrap + 25g): 1 DMG, blazing 0.16s jabs, RNG 53; each hit
+    briefly stuns enemies (yellow sparks over stunned foes; bosses resist most of the stun)
+  - Signal Lance (Weapon Bench: 5 Scrap + 2 Crystal + 40g): 3 DMG, 0.36s; long narrow 76px thrust
+    with heavy knockback that strikes from outside wrench range
+  - Rail Maul (Weapon Bench: 8 Scrap + 3 Crystal + 60g): 5 DMG, slow 0.56s slam, RNG 72; wide heavy arc
+    plus a ground shockwave around the impact point (half damage to nearby foes) and huge knockback
+  - Gear Boomerang (Vesper City Tinker stall: 1 Battery + 1 Energy Crystal + 45g): 2 DMG, 0.42s; throws a
+    spinning gear that flies out 130px and returns, hitting each enemy once per throw
+- Each weapon has its own swing arc/thrust/projectile drawing, sound pitch, hit-stop, camera shake and
+  knockback; melee weapons keep gentle aim-assist toward the nearest enemy in front.
+- Acquisition: Mira's Workshop has a Weapon Bench [R] (UP/DOWN select, ENTER/R forge, ESC close) listing
+  recipes, stat summaries, costs and OWNED status; Vesper's Night Market Tinker stall sells the Gear Boomerang.
+- Legacy saves without the weapon collection are migrated from their saved weapon name automatically.
+
 24-Slot Expanded Inventory (Scripts/UI/InventoryUI.gd)
-- Dynamic display of all items, icons, counts, descriptions, coins, level, weapon, and XP
+- Dynamic display of all items, icons, counts, descriptions, coins, level, weapon stats, swap hint, and XP
 
 Audio Pass (Scripts/Systems/AudioManager.gd + Tools/generate_audio.py)
 - 9 procedurally generated chiptune music loops (22.05 kHz mono WAV): title, mossbrook, interior, lab, vesper, wilds, boss_guardian, boss_chronos, victory

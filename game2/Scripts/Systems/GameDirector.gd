@@ -354,6 +354,9 @@ func toggle_pause() -> void:
 
 
 func return_to_title() -> void:
+	var interior_system := get_parent().get_node_or_null("InteriorSystem")
+	if interior_system != null and interior_system.has_method("close_weapon_bench"):
+		interior_system.call("close_weapon_bench")
 	get_tree().paused = false
 	screen = Screen.TITLE
 	AudioFX.sfx(get_tree(), "ui_cancel")
@@ -761,6 +764,8 @@ func _draw_ui() -> void:
 		ui.draw_rect(Rect2(140, 25, 200.0 * ratio, 6), Color("#F06E5E"))
 
 	if message_timer > 0.0:
-		ui.draw_rect(Rect2(44, 218, 392, 28), Color(0.14, 0.13, 0.2, 0.92))
-		ui.draw_rect(Rect2(44, 218, 392, 28), Color("#A47A52"), false, 1.0)
-		ui.draw_string(font, Vector2(52, 236), message, HORIZONTAL_ALIGNMENT_CENTER, 376, 9, Color("#FFF1CF"))
+		var inventory_open := is_instance_valid(player) and bool(player.get_meta("inventory_open", false))
+		if not inventory_open:
+			ui.draw_rect(Rect2(44, 218, 392, 28), Color(0.14, 0.13, 0.2, 0.92))
+			ui.draw_rect(Rect2(44, 218, 392, 28), Color("#A47A52"), false, 1.0)
+			ui.draw_string(font, Vector2(52, 236), message, HORIZONTAL_ALIGNMENT_CENTER, 376, 9, Color("#FFF1CF"))

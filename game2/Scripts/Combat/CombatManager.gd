@@ -8,6 +8,8 @@ signal boss_defeated
 
 const SLIME_SCRIPT = preload("res://Scripts/Enemies/Slime.gd")
 const AudioFX = preload("res://Scripts/Systems/AudioManager.gd")
+const WeaponDB = preload("res://Scripts/Combat/WeaponDatabase.gd")
+const BOOMERANG_SCRIPT = preload("res://Scripts/Combat/GearBoomerang.gd")
 
 @export var player: CharacterBody2D
 @export var objects: Node2D
@@ -15,6 +17,9 @@ const AudioFX = preload("res://Scripts/Systems/AudioManager.gd")
 @export var weapon_damage := 2
 @export var respawn_position := Vector2(800, 608)
 @export var enemy_respawn_time := 22.0
+
+var owned_weapons: Array[String] = ["rusty_wrench"]
+var equipped_weapon := "rusty_wrench"
 
 var coins := 20
 var level := 1
@@ -41,6 +46,7 @@ func _ready() -> void:
 	_headless = DisplayServer.get_name() == "headless"
 	if is_instance_valid(player):
 		player.attack_requested.connect(_on_player_attack)
+	_sync_player_weapon()
 	call_deferred("spawn_initial_enemies")
 
 
@@ -74,6 +80,76 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.keycode == KEY_H:
 		if use_healing_potion():
 			get_viewport().set_input_as_handled()
+		return
+
+	if event.keycode == KEY_X:
+		if bool(player.get_meta("inventory_open", false)) or bool(player.get("input_locked")):
+			return
+		if owned_weapons.size() > 1:
+			cycle_weapon()
+			get_viewport().set_input_as_handled()
+
+
+# =====================================
+# WEAPONS
+# =====================================
+
+func has_weapon(id: String) -> bool:
+	return owned_weapons.has(id)
+
+
+func get_owned_weapons() -> Array[String]:
+	return owned_weapons.duplicate()
+
+
+func get_weapon_data(id: String = "") -> Dictionary:
+	return WeaponDB.get_weapon(id if id != "" else equipped_weapon)
+
+
+func _sync_player_weapon() -> void:
+	if is_instance_valid(player) and player.has_method("set_weapon"):
+		player.call("set_weapon", equipped_weapon)
+
+
+func equip_weapon(id: String) -> bool:
+	if not owned_weapons.has(id):
+		return false
+	var data := WeaponDB.get_weapon(id)
+	equipped_weapon = id
+	weapon_name = str(data.get("name", "Rusty Wrench"))
+	weapon_damage = int(data.get("damage", 2))
+	_sync_player_weapon()
+	stats_changed.emit()
+	return true
+
+
+## Adds a weapon to the collection. Returns true when it was newly unlocked.
+func unlock_weapon(id: String, equip: bool = true) -> bool:
+	if not WeaponDB.has_weapon(id):
+		return false
+	var is_new := not owned_weapons.has(id)
+	if is_new:
+		owned_weapons.append(id)
+	if equip or equipped_weapon == "":
+		equip_weapon(id)
+	return is_new
+
+
+## Swaps to the next owned weapon (X key). Returns true if the weapon changed.
+func cycle_weapon() -> bool:
+	if owned_weapons.size() <= 1:
+		return false
+	var idx := owned_weapons.find(equipped_weapon)
+	if idx < 0:
+		idx = 0
+	var next_id := owned_weapons[(idx + 1) % owned_weapons.size()]
+	if next_id == equipped_weapon:
+		return false
+	equip_weapon(next_id)
+	AudioFX.sfx(get_tree(), "switch")
+	if is_instance_valid(player):
+		show_floating_text(player.global_position + Vector2(0, -40), "Equipped: %s" % weapon_name, Color("#65E8D6"))
+	return true
 
 
 func use_healing_potion() -> bool:
@@ -98,53 +174,181 @@ func use_healing_potion() -> bool:
 	return false
 
 
-func _on_player_attack(direction: Vector2) -> void:
-	if not is_instance_valid(player):
-		return
-	var attack_dir := direction.normalized()
-	if attack_dir.length_squared() < 0.01:
-		attack_dir = Vector2.DOWN
-	var origin := player.global_position + Vector2(0, -8)
+func _weapon_damage() -> int:
+	return weapon_damage + floori(float(level - 1) / 2.0)
 
-	# Gentle aim assist: snap toward the closest enemy inside a wide front cone.
+
+func _aim_assist(origin: Vector2, attack_dir: Vector2, max_reach: float, min_dot: float) -> Vector2:
 	var aimed := attack_dir
-	var best_dist := 82.0
+	var best_dist := max_reach
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy):
 			continue
-		var ep: Vector2 = enemy.global_position
+		var ep: Vector2 = enemy.global_position + Vector2(0, -6)
 		var d := origin.distance_to(ep)
 		if d < best_dist:
 			var to_enemy := origin.direction_to(ep)
-			if attack_dir.dot(to_enemy) > 0.3:
+			if attack_dir.dot(to_enemy) > min_dot:
 				best_dist = d
 				aimed = to_enemy
+	return aimed
 
-	var hit_center := origin + aimed * 26.0
-	var dmg := weapon_damage + floori(float(level - 1) / 2.0)
-	var hit_any := false
-	var killed_any := false
 
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if not is_instance_valid(enemy):
-			continue
-		var ep: Vector2 = enemy.global_position
-		if ep.distance_to(hit_center) <= 40.0 or ep.distance_to(player.global_position) <= 34.0:
-			if enemy.has_method("take_damage"):
-				var hp_before = enemy.get("health")
-				enemy.call("take_damage", dmg, player.global_position)
-				var hp_after = enemy.get("health") if is_instance_valid(enemy) else 0
-				var killed := hp_after != null and int(hp_after) <= 0 and (hp_before == null or int(hp_before) > 0)
-				if killed:
-					killed_any = true
-				create_particles(ep + Vector2(0, -10), Color("#FFD881"), 18 if killed else 10)
-				hit_any = true
+func _damage_enemy(enemy: Node, dmg: int, knockback: float, stun: float) -> bool:
+	if not enemy.has_method("take_damage"):
+		return false
+	var hp_before = enemy.get("health")
+	enemy.call("take_damage", dmg, player.global_position, knockback)
+	if stun > 0.0 and enemy.has_method("apply_stun"):
+		enemy.call("apply_stun", stun)
+	var hp_after = enemy.get("health") if is_instance_valid(enemy) else 0
+	return hp_after != null and int(hp_after) <= 0 and (hp_before == null or int(hp_before) > 0)
 
+
+func _resolve_hit_feedback(data: Dictionary, hit_any: bool, killed_any: bool, force_shake: bool = false) -> void:
+	if not hit_any and not force_shake:
+		return
 	if hit_any:
 		AudioFX.sfx(get_tree(), "hit", 1.0, 0.06)
-		if player.has_method("add_camera_shake"):
-			player.call("add_camera_shake", 4.5 if killed_any else 2.2, 0.24 if killed_any else 0.14)
-		trigger_hitstop(0.07 if killed_any else 0.035)
+	var shake := float(data.get("shake", 2.2))
+	var kill_shake := float(data.get("kill_shake", 4.5))
+	var hs := float(data.get("hitstop", 0.035))
+	var khs := float(data.get("kill_hitstop", 0.07))
+	if is_instance_valid(player) and player.has_method("add_camera_shake"):
+		var strength := kill_shake if killed_any else shake
+		if force_shake and not hit_any:
+			strength = shake * 1.5
+		player.call("add_camera_shake", strength, 0.24 if killed_any else 0.14)
+	trigger_hitstop(khs if killed_any else hs)
+
+
+func _on_player_attack(direction: Vector2) -> void:
+	if not is_instance_valid(player):
+		return
+	var data := get_weapon_data()
+	var wtype := str(data.get("type", "melee"))
+	if wtype == "thrown":
+		_throw_boomerang(data, direction)
+		return
+
+	var attack_dir := direction.normalized()
+	if attack_dir.length_squared() < 0.01:
+		attack_dir = Vector2.DOWN
+	var origin: Vector2 = player.global_position + Vector2(0, -8)
+	var dmg := _weapon_damage()
+	var knockback := float(data.get("knockback", 55.0))
+	var stun := float(data.get("stun", 0.0))
+	var hit_color: Color = data.get("primary", Color("#FFD881"))
+
+	match wtype:
+		"thrust":
+			var length := float(data.get("length", 76.0))
+			var width := float(data.get("width", 26.0))
+			var aimed := _aim_assist(origin, attack_dir, length + 16.0, 0.45)
+			var seg_a := origin + aimed * 10.0
+			var seg_b := origin + aimed * length
+			var hit_any := false
+			var killed_any := false
+			for enemy in get_tree().get_nodes_in_group("enemies"):
+				if not is_instance_valid(enemy):
+					continue
+				var ep: Vector2 = enemy.global_position + Vector2(0, -6)
+				var closest: Vector2 = Geometry2D.get_closest_point_to_segment(ep, seg_a, seg_b)
+				if closest.distance_to(ep) <= width * 0.5 + 10.0 or enemy.global_position.distance_to(player.global_position) <= float(data.get("near_radius", 30.0)):
+					var killed := _damage_enemy(enemy, dmg, knockback, stun)
+					if killed:
+						killed_any = true
+					create_particles(enemy.global_position + Vector2(0, -10), hit_color, 18 if killed else 10)
+					hit_any = true
+			_resolve_hit_feedback(data, hit_any, killed_any)
+
+		"hammer":
+			var reach := float(data.get("reach", 24.0))
+			var radius := float(data.get("radius", 48.0))
+			var aimed := _aim_assist(origin, attack_dir, reach + radius + 8.0, 0.05)
+			var hit_center := origin + aimed * reach
+			var hit_any := false
+			var killed_any := false
+			var primary := {}
+			for enemy in get_tree().get_nodes_in_group("enemies"):
+				if not is_instance_valid(enemy):
+					continue
+				var ep: Vector2 = enemy.global_position + Vector2(0, -6)
+				if ep.distance_to(hit_center) <= radius or enemy.global_position.distance_to(player.global_position) <= float(data.get("near_radius", 42.0)):
+					primary[enemy.get_instance_id()] = true
+					var killed := _damage_enemy(enemy, dmg, knockback, stun)
+					if killed:
+						killed_any = true
+					create_particles(enemy.global_position + Vector2(0, -10), hit_color, 20 if killed else 12)
+					hit_any = true
+			# Ground shockwave around the impact point
+			var aoe_radius := float(data.get("aoe_radius", 52.0))
+			var aoe_dmg := maxi(1, int(round(float(dmg) * float(data.get("aoe_damage_ratio", 0.5)))))
+			for enemy in get_tree().get_nodes_in_group("enemies"):
+				if not is_instance_valid(enemy) or primary.has(enemy.get_instance_id()):
+					continue
+				if enemy.global_position.distance_to(hit_center) <= aoe_radius:
+					var killed2 := _damage_enemy(enemy, aoe_dmg, knockback * 0.6, stun)
+					if killed2:
+						killed_any = true
+					create_particles(enemy.global_position + Vector2(0, -10), hit_color, 12)
+					hit_any = true
+			# Impact dust ring
+			create_particles(hit_center + Vector2(0, 6), Color("#C9B38C"), 14)
+			_resolve_hit_feedback(data, hit_any, killed_any, true)
+
+		_:  # melee arc (wrenches, baton)
+			var reach := float(data.get("reach", 26.0))
+			var radius := float(data.get("radius", 40.0))
+			var aimed := _aim_assist(origin, attack_dir, reach + radius + 8.0, 0.3)
+			var hit_center := origin + aimed * reach
+			var hit_any := false
+			var killed_any := false
+			for enemy in get_tree().get_nodes_in_group("enemies"):
+				if not is_instance_valid(enemy):
+					continue
+				var ep: Vector2 = enemy.global_position + Vector2(0, -6)
+				if ep.distance_to(hit_center) <= radius or enemy.global_position.distance_to(player.global_position) <= float(data.get("near_radius", 34.0)):
+					var killed := _damage_enemy(enemy, dmg, knockback, stun)
+					if killed:
+						killed_any = true
+					create_particles(enemy.global_position + Vector2(0, -10), hit_color, 18 if killed else 10)
+					hit_any = true
+			_resolve_hit_feedback(data, hit_any, killed_any)
+
+
+func _throw_boomerang(data: Dictionary, direction: Vector2) -> void:
+	var attack_dir := direction.normalized()
+	if attack_dir.length_squared() < 0.01:
+		attack_dir = Vector2.DOWN
+	var parent_node: Node = objects if is_instance_valid(objects) else self
+	var gear = BOOMERANG_SCRIPT.new()
+	gear.name = "GearBoomerang"
+	gear.player = player
+	gear.combat_manager = self
+	gear.source_pos = player.global_position + Vector2(0, -8)
+	gear.direction = attack_dir
+	gear.speed = float(data.get("speed", 230.0))
+	gear.max_range = float(data.get("range", 130.0))
+	gear.radius = float(data.get("radius", 18.0))
+	gear.damage = int(data.get("damage", 2))
+	gear.knockback = float(data.get("knockback", 45.0))
+	parent_node.add_child(gear)
+	AudioFX.sfx(get_tree(), "swing", float(data.get("swing_pitch", 1.2)), 0.08)
+
+
+## Called by GearBoomerang when it touches an enemy.
+func on_boomerang_hit(enemy: Node, base_dmg: int, knockback: float, _origin_pos: Vector2) -> void:
+	if not is_instance_valid(enemy) or not is_instance_valid(player):
+		return
+	var data := WeaponDB.get_weapon("gear_boomerang")
+	var dmg := base_dmg + floori(float(level - 1) / 2.0)
+	var killed := _damage_enemy(enemy, dmg, knockback, 0.0)
+	create_particles(enemy.global_position + Vector2(0, -10), Color("#FFD881"), 18 if killed else 10)
+	AudioFX.sfx(get_tree(), "hit", 1.0, 0.06)
+	if player.has_method("add_camera_shake"):
+		player.call("add_camera_shake", float(data.get("kill_shake", 3.5)) if killed else float(data.get("shake", 1.8)), 0.22 if killed else 0.12)
+	trigger_hitstop(float(data.get("kill_hitstop", 0.05)) if killed else float(data.get("hitstop", 0.025)))
 
 
 ## Brief freeze-frame on impact so hits feel weighty.
@@ -316,6 +520,8 @@ func get_save_data() -> Dictionary:
 		"experience_required": experience_required,
 		"weapon_name": weapon_name,
 		"weapon_damage": weapon_damage,
+		"owned_weapons": owned_weapons.duplicate(),
+		"equipped_weapon": equipped_weapon,
 		"inventory": inventory.duplicate(true)
 	}
 
@@ -325,10 +531,24 @@ func restore_save_data(data: Dictionary) -> void:
 	level = maxi(1, int(data.get("level", 1)))
 	experience = maxi(0, int(data.get("experience", 0)))
 	experience_required = maxi(50, int(data.get("experience_required", 100)))
-	weapon_name = str(data.get("weapon_name", "Rusty Wrench"))
-	weapon_damage = maxi(1, int(data.get("weapon_damage", 2)))
-	if weapon_name == "Rusty Wrench":
-		weapon_damage = maxi(weapon_damage, 2)
+
+	owned_weapons.clear()
+	var saved_owned = data.get("owned_weapons", [])
+	if saved_owned is Array:
+		for id in saved_owned:
+			var sid := str(id)
+			if WeaponDB.has_weapon(sid) and not owned_weapons.has(sid):
+				owned_weapons.append(sid)
+	if owned_weapons.is_empty():
+		# Legacy saves stored only weapon_name/weapon_damage.
+		owned_weapons.append(WeaponDB.id_from_name(str(data.get("weapon_name", "Rusty Wrench"))))
+	var equipped := str(data.get("equipped_weapon", ""))
+	if equipped == "" or not owned_weapons.has(equipped):
+		equipped = WeaponDB.id_from_name(str(data.get("weapon_name", "Rusty Wrench")))
+		if not owned_weapons.has(equipped):
+			equipped = owned_weapons[0]
+	equip_weapon(equipped)
+
 	var saved_inv: Dictionary = data.get("inventory", {})
 	if not saved_inv.is_empty():
 		inventory = saved_inv.duplicate(true)

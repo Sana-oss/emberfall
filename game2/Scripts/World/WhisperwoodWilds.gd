@@ -193,10 +193,9 @@ func open_rail_chest() -> bool:
 	AudioFX.sfx(get_tree(), "chest_open")
 	var chest_world := ORIGIN + CHEST_LOCAL
 	if combat_manager != null:
-		var dmg := int(combat_manager.get("weapon_damage"))
-		if dmg < 3:
-			combat_manager.set("weapon_name", "Railbreaker Wrench")
-			combat_manager.set("weapon_damage", 3)
+		var already_owned := bool(combat_manager.call("has_weapon", "railbreaker_wrench"))
+		if not already_owned:
+			combat_manager.call("unlock_weapon", "railbreaker_wrench")
 			combat_manager.call("add_item", "Energy Crystal", 1)
 			combat_manager.call("create_particles", chest_world + Vector2(0, -10), Color("#FFD881"), 24)
 			combat_manager.call("show_floating_text", chest_world + Vector2(0, -28), "Railbreaker Wrench!", Color("#FFD881"))

@@ -40,6 +40,8 @@ func check_scripts() -> bool:
 		"Systems/VillageRPG",
 		"Systems/GameDirector",
 		"Combat/CombatManager",
+		"Combat/WeaponDatabase",
+		"Combat/GearBoomerang",
 		"Combat/EnergyPulse",
 		"Enemies/Slime",
 		"Enemies/GuardianBoss",
@@ -334,6 +336,7 @@ func create_hud() -> void:
 	interface.player = player
 	interface.day_night_cycle = day
 	interface.pump_station = pump
+	interface.combat_manager = combat
 
 	var inventory = make_scripted("UI/InventoryUI", "Inventory", hud)
 	inventory.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

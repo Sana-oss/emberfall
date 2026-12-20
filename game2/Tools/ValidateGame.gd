@@ -35,6 +35,7 @@ func validate() -> void:
 		"HUD/CompanionHUD",
 		"VillageRPG",
 		"GameDirector",
+		"SettingsManager",
 		"AudioManager"
 	]
 
@@ -52,10 +53,45 @@ func validate() -> void:
 		return
 
 	var director = world.get_node("GameDirector")
-	for property in ["player", "objects", "combat_manager", "village_rpg", "pump_station", "day_night"]:
+	for property in ["player", "objects", "combat_manager", "village_rpg", "pump_station", "day_night", "settings_manager"]:
 		if director.get(property) == null:
 			push_error("Missing director reference: " + property)
 			errors += 1
+
+	var settings = world.get_node("SettingsManager")
+	if director.get("settings_manager") != settings:
+		push_error("GameDirector.settings_manager does not reference SettingsManager.")
+		errors += 1
+	if str(settings.get("settings_path")) != "user://emberfall_settings.cfg":
+		push_error("SettingsManager settings_path is not user://emberfall_settings.cfg.")
+		errors += 1
+	if AudioServer.get_bus_index("Music") < 0 or AudioServer.get_bus_index("SFX") < 0:
+		push_error("Music/SFX audio buses missing (default_bus_layout.tres).")
+		errors += 1
+	if not FileAccess.file_exists("res://default_bus_layout.tres"):
+		push_error("default_bus_layout.tres missing.")
+		errors += 1
+	var icon_path := str(ProjectSettings.get_setting("application/config/icon", ""))
+	if icon_path == "" or not ResourceLoader.exists(icon_path):
+		push_error("Project icon missing: " + icon_path)
+		errors += 1
+	if not FileAccess.file_exists("res://export_presets.cfg"):
+		push_error("export_presets.cfg missing.")
+		errors += 1
+	else:
+		var presets := ConfigFile.new()
+		if presets.load("res://export_presets.cfg") == OK:
+			var has_windows := false
+			for section in presets.get_sections():
+				if section.begins_with("preset.") and str(presets.get_value(section, "name", "")) == "Windows Desktop":
+					has_windows = true
+			if not has_windows:
+				push_error("export_presets.cfg has no 'Windows Desktop' preset.")
+				errors += 1
+		else:
+			push_error("export_presets.cfg could not be parsed.")
+			errors += 1
+	print("SETTINGS: buses Music=%d SFX=%d, icon=%s" % [AudioServer.get_bus_index("Music"), AudioServer.get_bus_index("SFX"), icon_path])
 
 	var combat = world.get_node("CombatManager")
 	if combat.player == null or combat.objects == null:

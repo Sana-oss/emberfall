@@ -6,20 +6,20 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ude3g"]
 size = Vector2(12, 8)
 
-[node name="Player" type="CharacterBody2D" unique_id=663567743]
+[node name="Player" type="CharacterBody2D" unique_id=1925509793]
 script = ExtResource("1_ft8w5")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1450624638]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1579759337]
 texture_filter = 1
 position = Vector2(0, -16)
 sprite_frames = ExtResource("2_h54ih")
 animation = &"idle_down"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=808814409]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1256398609]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_ude3g")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=359309987]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=808544090]
 limit_left = 0
 limit_top = 0
 limit_right = 1600

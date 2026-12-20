@@ -9,6 +9,75 @@ func _run() -> void:
 	generate_buildings()
 	generate_bridge()
 	generate_kai_frames()
+	generate_icon()
+
+
+## 128x128 project icon: an ember sun setting behind the last railway.
+## Drawn on a 32x32 grid and nearest-neighbour scaled 4x to keep crisp pixels.
+func generate_icon() -> void:
+	var size := 32
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var bg_top := Color("#242038")
+	var bg_bottom := Color("#14121D")
+	for y in size:
+		var row_t := float(y) / float(size - 1)
+		img.fill_rect(Rect2i(0, y, size, 1), bg_top.lerp(bg_bottom, row_t))
+
+	# Frame
+	img.fill_rect(Rect2i(0, 0, size, 1), Color("#A47A52"))
+	img.fill_rect(Rect2i(0, size - 1, size, 1), Color("#5E4630"))
+	img.fill_rect(Rect2i(0, 0, 1, size), Color("#8D7659"))
+	img.fill_rect(Rect2i(size - 1, 0, 1, size), Color("#8D7659"))
+
+	# Stars
+	for star in [Vector2i(5, 4), Vector2i(25, 5), Vector2i(9, 9), Vector2i(23, 10)]:
+		img.set_pixel(star.x, star.y, Color("#9FB1BD"))
+
+	# Setting ember sun (clipped by the horizon at y = 20)
+	var cx := 16.0
+	var cy := 12.5
+	for y in range(1, 21):
+		for x in range(1, size - 1):
+			var dx := float(x) + 0.5 - cx
+			var dy := float(y) + 0.5 - cy
+			var d := sqrt(dx * dx + dy * dy)
+			if d < 9.6:
+				img.set_pixel(x, y, Color("#F06E5E"))
+			if d < 8.2:
+				img.set_pixel(x, y, Color("#FF9F4A"))
+			if d < 6.6:
+				img.set_pixel(x, y, Color("#FFD881"))
+			if d < 3.6:
+				img.set_pixel(x, y, Color("#FFF1CF"))
+
+	# Horizon with cyan signal strips
+	for x in range(1, size - 1):
+		img.set_pixel(x, 20, Color("#4A3F5C"))
+	for x in range(4, 10):
+		img.set_pixel(x, 20, Color("#65E8D6"))
+	for x in range(22, 28):
+		img.set_pixel(x, 20, Color("#65E8D6"))
+
+	# Railway ties, widening toward the viewer
+	for tie_y in [23, 26, 29]:
+		var tie_t := float(tie_y - 21) / 10.0
+		var left_x := int(round(lerpf(13.0, 6.0, tie_t))) - 2
+		var right_x := int(round(lerpf(18.0, 25.0, tie_t))) + 2
+		img.fill_rect(Rect2i(left_x, tie_y, right_x - left_x + 1, 1), Color("#A47A52"))
+
+	# Rails converging at the horizon
+	for y in range(21, size - 1):
+		var t := float(y - 21) / 10.0
+		var lx := int(floor(lerpf(13.0, 6.0, t)))
+		var rx := int(floor(lerpf(18.0, 25.0, t)))
+		for ox in range(2):
+			img.set_pixel(lx + ox, y, Color("#F7E7BC"))
+			img.set_pixel(rx - 1 + ox, y, Color("#F7E7BC"))
+	img.set_pixel(15, 21, Color("#65E8D6"))
+	img.set_pixel(16, 21, Color("#65E8D6"))
+
+	img.resize(128, 128, Image.INTERPOLATE_NEAREST)
+	save_img(img, "res://icon.png")
 
 
 func fill_rect(img: Image, x: int, y: int, w: int, h: int, col: Color) -> void:

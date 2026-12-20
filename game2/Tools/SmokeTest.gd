@@ -294,6 +294,124 @@ func run_tests() -> void:
 		check(int(audio.get("music_changes")) >= EXPECTED_MUSIC.size(), "Music changed at least %d times" % EXPECTED_MUSIC.size())
 		check(int(audio.get("sfx_played")) >= 30, "At least 30 SFX cues fired during smoke run (got %d)" % int(audio.get("sfx_played")))
 
+	# 9. Settings panel, audio buses, persistence
+	var settings = get_first_node_in_group("settings_manager")
+	check(settings != null, "SettingsManager registered in settings_manager group")
+	check(director.get("settings_manager") == settings, "GameDirector references SettingsManager")
+	check(audio != null and audio.music_player.bus == "Music", "Music player routed to Music bus")
+	var all_sfx_on_bus: bool = audio != null and not audio.sfx_players.is_empty()
+	if audio != null:
+		for p in audio.sfx_players:
+			if p.bus != "SFX":
+				all_sfx_on_bus = false
+	check(all_sfx_on_bus, "All pooled SFX players routed to SFX bus")
+	check(AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0, "Music and SFX buses exist")
+
+	if settings != null and audio != null:
+		settings.set("settings_path", "res://_tmp_smoke_settings.cfg")
+		settings.call("reset_defaults")
+		check(is_equal_approx(float(settings.get("music_volume")), 0.8), "Default music volume is 0.8")
+		check(is_equal_approx(settings.call("get_music_bus_db"), linear_to_db(0.8)), "Music bus dB matches default volume")
+
+		# Open settings from title screen
+		director.call("return_to_title")
+		director.call("open_settings", 0)
+		check(int(director.get("screen")) == 4, "Settings opened from title screen")
+		check(int(director.call("get_effective_screen")) == 0, "Settings opened from title reports title as effective screen")
+		check(bool(audio.call("_is_paused")), "AudioManager ducks music while Settings is open")
+		check(has_cue(audio, "ui_open"), "Opening Settings played ui_open")
+
+		# Navigate + adjust music volume
+		director.call("handle_key", KEY_RIGHT)
+		check(is_equal_approx(float(settings.get("music_volume")), 0.9), "RIGHT raises music volume to 0.9")
+		check(absf(float(settings.call("get_music_bus_db")) - linear_to_db(0.9)) < 0.01, "Music bus dB updated after volume change")
+		check(has_cue(audio, "ui_move"), "Adjusting volume played ui_move")
+		director.call("handle_key", KEY_LEFT)
+		check(is_equal_approx(float(settings.get("music_volume")), 0.8), "LEFT lowers music volume back to 0.8")
+
+		# SFX volume row
+		director.call("handle_key", KEY_DOWN)
+		check(int(director.get("settings_index")) == 1, "DOWN moves selection to SFX Volume")
+		director.call("handle_key", KEY_LEFT)
+		check(is_equal_approx(float(settings.get("sfx_volume")), 0.7), "LEFT lowers SFX volume to 0.7")
+		check(absf(float(settings.call("get_sfx_bus_db")) - linear_to_db(0.7)) < 0.01, "SFX bus dB updated after volume change")
+
+		# Music mute toggle
+		director.call("handle_key", KEY_DOWN)
+		check(int(director.get("settings_index")) == 2, "DOWN moves selection to Music Mute")
+		director.call("handle_key", KEY_ENTER)
+		check(bool(settings.get("music_muted")), "ENTER toggles Music Mute on")
+		check(bool(settings.call("is_music_bus_muted")), "Music bus muted in AudioServer")
+		check(has_cue(audio, "ui_confirm"), "Enabling mute played ui_confirm")
+		director.call("handle_key", KEY_SPACE)
+		check(not bool(settings.get("music_muted")), "SPACE toggles Music Mute off")
+		check(not bool(settings.call("is_music_bus_muted")), "Music bus unmuted in AudioServer")
+		check(has_cue(audio, "ui_cancel"), "Disabling mute played ui_cancel")
+
+		# SFX mute toggle
+		director.call("handle_key", KEY_DOWN)
+		director.call("handle_key", KEY_ENTER)
+		check(bool(settings.get("sfx_muted")), "SFX Mute enabled")
+		check(bool(settings.call("is_sfx_bus_muted")), "SFX bus muted in AudioServer")
+
+		# Fullscreen toggle (headless-safe: flag flips, window untouched)
+		director.call("handle_key", KEY_DOWN)
+		check(int(director.get("settings_index")) == 4, "DOWN moves selection to Fullscreen")
+		director.call("handle_key", KEY_ENTER)
+		check(bool(settings.get("fullscreen")), "Fullscreen flag toggled on")
+		director.call("handle_key", KEY_ENTER)
+		check(not bool(settings.get("fullscreen")), "Fullscreen flag toggled off")
+
+		# Persistence round-trip through ConfigFile
+		settings.call("set_music_volume", 0.5)
+		check(FileAccess.file_exists("res://_tmp_smoke_settings.cfg"), "Settings file written to disk")
+		settings.call("reset_defaults")
+		check(is_equal_approx(float(settings.get("music_volume")), 0.8), "Reset returns to defaults")
+		check(not bool(settings.get("sfx_muted")), "Reset clears SFX mute")
+		settings.call("set_music_volume", 0.5)
+		settings.call("set_sfx_muted", true)
+		settings.call("reset_defaults")  # clears disk copy to defaults
+		# Write custom values then reload them from disk
+		settings.call("set_music_volume", 0.4)
+		settings.call("set_sfx_muted", true)
+		settings.call("set_fullscreen", true)
+		settings.set("music_volume", 1.0)
+		settings.set("sfx_muted", false)
+		settings.set("fullscreen", false)
+		check(bool(settings.call("load_settings")), "Settings loaded back from disk")
+		check(is_equal_approx(float(settings.get("music_volume")), 0.4), "Persisted music volume restored")
+		check(bool(settings.get("sfx_muted")), "Persisted SFX mute restored")
+		check(bool(settings.get("fullscreen")), "Persisted fullscreen flag restored")
+
+		# Back row closes Settings and returns to title
+		for i in 6:
+			if int(director.get("settings_index")) == 5:
+				break
+			director.call("handle_key", KEY_DOWN)
+		director.call("handle_key", KEY_ENTER)
+		check(int(director.get("screen")) == 0, "Back row closes Settings to title")
+		check(has_cue(audio, "ui_close"), "Closing Settings played ui_close")
+
+		# Open settings from pause keeps game paused and returns to pause
+		director.call("start_game")
+		director.call("toggle_pause")
+		check(int(director.get("screen")) == 2, "Pause screen active")
+		director.call("open_settings", 2)
+		check(int(director.get("screen")) == 4, "Settings opened from pause")
+		check(int(director.call("get_effective_screen")) == 2, "Settings opened from pause reports pause as effective screen")
+		director.call("handle_key", KEY_ESCAPE)
+		check(int(director.get("screen")) == 2, "ESC closes Settings back to pause")
+		check(paused, "Tree remains paused after closing Settings from pause")
+		director.call("toggle_pause")
+		check(int(director.get("screen")) == 1 and not paused, "Pause resumes gameplay after Settings")
+		director.call("return_to_title")
+
+		# Restore real settings file and clean temp files
+		settings.call("reset_defaults")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("res://_tmp_smoke_settings.cfg"))
+		settings.set("settings_path", settings.DEFAULT_SETTINGS_PATH)
+		settings.call("load_settings")
+
 	# Clean up test save so player starts fresh
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("res://_tmp_smoke_save.cfg"))
 	paused = false

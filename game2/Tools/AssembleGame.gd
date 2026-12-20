@@ -13,6 +13,7 @@ var companion
 var interior
 var chapter_two
 var chapter_three
+var settings
 var audio
 
 var failed := false
@@ -52,7 +53,8 @@ func check_scripts() -> bool:
 		"Chapter3/ChapterThree",
 		"UI/CompanionHUD",
 		"UI/InventoryUI",
-		"Systems/AudioManager"
+		"Systems/AudioManager",
+		"Systems/SettingsManager"
 	]
 
 	var success := true
@@ -112,6 +114,7 @@ func assemble() -> void:
 	create_interior()
 	create_chapter_two()
 	create_chapter_three()
+	create_settings()
 	create_audio()
 	create_hud()
 
@@ -292,6 +295,12 @@ func create_chapter_three() -> void:
 	chapter_three.combat_manager = combat
 	chapter_three.day_night = day
 	chapter_three.chapter_two = chapter_two
+
+
+func create_settings() -> void:
+	settings = make_scripted("Systems/SettingsManager", "SettingsManager", world)
+	if director != null:
+		director.settings_manager = settings
 
 
 func create_audio() -> void:

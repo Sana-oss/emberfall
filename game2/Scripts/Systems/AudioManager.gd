@@ -9,6 +9,11 @@ extends Node
 const MUSIC_DIR := "res://Audio/Music/"
 const SFX_DIR := "res://Audio/SFX/"
 
+## Dedicated mixer buses. Volumes and mute are controlled by SettingsManager.
+const MUSIC_BUS := "Music"
+const SFX_BUS := "SFX"
+const MASTER_BUS := "Master"
+
 const MUSIC_TRACKS := [
 	"title",
 	"mossbrook",
@@ -48,6 +53,7 @@ const SCREEN_TITLE := 0
 const SCREEN_PLAYING := 1
 const SCREEN_PAUSED := 2
 const SCREEN_VICTORY := 3
+const SCREEN_SETTINGS := 4
 
 @export var game_director: Node2D
 @export var chapter_two: Node2D
@@ -73,17 +79,30 @@ var _poll_accum := 0.0
 var _headless := false
 
 
+## Guarantees the Music and SFX buses exist, even if default_bus_layout.tres
+## was not loaded. Safe to call repeatedly and from static helpers.
+static func ensure_audio_buses() -> void:
+	for bus_name in [MUSIC_BUS, SFX_BUS]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			var idx := AudioServer.bus_count
+			AudioServer.add_bus(idx)
+			AudioServer.set_bus_name(idx, bus_name)
+			AudioServer.set_bus_send(idx, MASTER_BUS)
+
+
 func _enter_tree() -> void:
 	add_to_group("audio_manager")
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	ensure_audio_buses()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	ensure_audio_buses()
 	_headless = DisplayServer.get_name() == "headless"
 	music_player = AudioStreamPlayer.new()
 	music_player.name = "MusicPlayer"
-	music_player.bus = "Master"
+	music_player.bus = MUSIC_BUS
 	music_player.volume_db = MUSIC_VOLUME_DB
 	music_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(music_player)
@@ -92,7 +111,7 @@ func _ready() -> void:
 	for i in SFX_POOL_SIZE:
 		var p := AudioStreamPlayer.new()
 		p.name = "SFXPlayer%d" % i
-		p.bus = "Master"
+		p.bus = SFX_BUS
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(p)
 		sfx_players.append(p)
@@ -133,18 +152,25 @@ func _update_music_volume() -> void:
 	music_player.volume_db = lerpf(music_player.volume_db, target, 0.35)
 
 
+func _current_screen() -> int:
+	if not is_instance_valid(game_director):
+		return SCREEN_PLAYING
+	if game_director.has_method("get_effective_screen"):
+		return int(game_director.call("get_effective_screen"))
+	return int(game_director.get("screen"))
+
+
 func _is_paused() -> bool:
-	if is_instance_valid(game_director):
-		if int(game_director.get("screen")) == SCREEN_PAUSED:
-			return true
-	return false
+	if not is_instance_valid(game_director):
+		return false
+	var screen := int(game_director.get("screen"))
+	# Duck while paused or while the Settings panel is open (from title or pause).
+	return screen == SCREEN_PAUSED or screen == SCREEN_SETTINGS
 
 
 ## Returns the track name that matches the current game state.
 func desired_music() -> String:
-	var screen := SCREEN_PLAYING
-	if is_instance_valid(game_director):
-		screen = int(game_director.get("screen"))
+	var screen := _current_screen()
 
 	if screen == SCREEN_TITLE:
 		return "title"

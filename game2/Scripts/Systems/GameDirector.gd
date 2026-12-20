@@ -2,14 +2,26 @@ extends Node2D
 
 const BOSS_SCRIPT = preload("res://Scripts/Enemies/GuardianBoss.gd")
 const AudioFX = preload("res://Scripts/Systems/AudioManager.gd")
+const SettingsMgr = preload("res://Scripts/Systems/SettingsManager.gd")
 var save_path := "user://emberfall_save.cfg"
 
 enum Screen {
 	TITLE,
 	PLAYING,
 	PAUSED,
-	VICTORY
+	VICTORY,
+	SETTINGS
 }
+
+const SETTINGS_ITEMS := [
+	"Music Volume",
+	"SFX Volume",
+	"Music Mute",
+	"SFX Mute",
+	"Fullscreen",
+	"Back",
+]
+const SETTINGS_BACK_INDEX := 5
 
 @export var player: CharacterBody2D
 @export var objects: Node2D
@@ -17,11 +29,14 @@ enum Screen {
 @export var village_rpg: Node2D
 @export var pump_station: StaticBody2D
 @export var day_night: CanvasModulate
+@export var settings_manager: Node
 
 @export var terminal_position := Vector2(808, 846)
 @export var boss_position := Vector2(808, 1050)
 
 var screen := Screen.TITLE
+var settings_return_screen := Screen.TITLE
+var settings_index := 0
 var boss_spawned := false
 var chapter_complete := false
 var active_boss: Node2D
@@ -85,53 +100,229 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not event.pressed or event.echo:
 		return
+	if handle_key(event.keycode):
+		get_viewport().set_input_as_handled()
 
+
+## Screen this node should be treated as for music selection. The Settings
+## panel inherits the screen it was opened from.
+func get_effective_screen() -> int:
+	if screen == Screen.SETTINGS:
+		return settings_return_screen
+	return screen
+
+
+## Routes a single key press. Returns true when the key was consumed.
+func handle_key(keycode: int) -> bool:
 	if screen == Screen.TITLE:
-		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_SPACE:
+		if keycode == KEY_ENTER or keycode == KEY_KP_ENTER or keycode == KEY_SPACE:
 			start_game()
-			get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_L and FileAccess.file_exists(save_path):
+			return true
+		elif keycode == KEY_L and FileAccess.file_exists(save_path):
 			load_game()
-			get_viewport().set_input_as_handled()
-		return
+			return true
+		elif keycode == KEY_O or keycode == KEY_ESCAPE:
+			open_settings(Screen.TITLE)
+			return true
+		return false
+
+	if screen == Screen.SETTINGS:
+		return handle_settings_key(keycode)
 
 	if screen == Screen.VICTORY:
-		if event.keycode == KEY_ENTER or event.keycode == KEY_SPACE or event.keycode == KEY_ESCAPE:
+		if keycode == KEY_ENTER or keycode == KEY_KP_ENTER or keycode == KEY_SPACE or keycode == KEY_ESCAPE:
 			screen = Screen.PLAYING
 			get_tree().paused = false
 			AudioFX.sfx(get_tree(), "ui_confirm")
-			get_viewport().set_input_as_handled()
-		return
-
-	if event.keycode == KEY_P:
-		toggle_pause()
-		get_viewport().set_input_as_handled()
-		return
+			return true
+		return false
 
 	if screen == Screen.PAUSED:
-		if event.keycode == KEY_ESCAPE:
+		if keycode == KEY_ESCAPE or keycode == KEY_P:
 			toggle_pause()
-		elif event.keycode == KEY_S or event.keycode == KEY_F5:
+		elif keycode == KEY_S or keycode == KEY_F5:
 			save_game()
-		elif event.keycode == KEY_L:
+		elif keycode == KEY_L:
 			load_game()
-		elif event.keycode == KEY_T:
+		elif keycode == KEY_O:
+			open_settings(Screen.PAUSED)
+		elif keycode == KEY_T:
 			return_to_title()
-		get_viewport().set_input_as_handled()
-		return
+		else:
+			return false
+		return true
+
+	if keycode == KEY_P:
+		toggle_pause()
+		return true
 
 	# Active gameplay keys
-	if event.keycode == KEY_F5:
+	if keycode == KEY_F5:
 		save_game()
-		get_viewport().set_input_as_handled()
-		return
+		return true
 
-	if event.keycode == KEY_F:
+	if keycode == KEY_F:
 		if is_instance_valid(player) and not bool(player.get("is_dead")):
 			if not bool(player.get_meta("inside_building", false)) and not bool(player.get_meta("inside_lab", false)) and not bool(player.get_meta("inside_city", false)):
 				if player.global_position.distance_to(terminal_position) <= 52.0:
 					interact_terminal()
-					get_viewport().set_input_as_handled()
+					return true
+	return false
+
+
+func _get_settings() -> Node:
+	if is_instance_valid(settings_manager):
+		return settings_manager
+	var tree := get_tree()
+	if tree != null:
+		settings_manager = tree.get_first_node_in_group("settings_manager")
+	return settings_manager
+
+
+func open_settings(from_screen: int) -> void:
+	if screen == Screen.SETTINGS:
+		return
+	settings_return_screen = from_screen
+	settings_index = 0
+	screen = Screen.SETTINGS
+	AudioFX.sfx(get_tree(), "ui_open")
+
+
+func close_settings() -> void:
+	if screen != Screen.SETTINGS:
+		return
+	screen = settings_return_screen
+	if screen == Screen.PAUSED:
+		get_tree().paused = true
+	else:
+		get_tree().paused = false
+	AudioFX.sfx(get_tree(), "ui_close")
+
+
+func handle_settings_key(keycode: int) -> bool:
+	if keycode == KEY_ESCAPE or keycode == KEY_O or keycode == KEY_BACKSPACE:
+		close_settings()
+		return true
+	if keycode == KEY_UP or keycode == KEY_W:
+		settings_index = (settings_index - 1 + SETTINGS_ITEMS.size()) % SETTINGS_ITEMS.size()
+		AudioFX.sfx(get_tree(), "ui_move")
+		return true
+	if keycode == KEY_DOWN or keycode == KEY_S:
+		settings_index = (settings_index + 1) % SETTINGS_ITEMS.size()
+		AudioFX.sfx(get_tree(), "ui_move")
+		return true
+	if keycode == KEY_LEFT or keycode == KEY_A:
+		settings_adjust(-1)
+		return true
+	if keycode == KEY_RIGHT or keycode == KEY_D:
+		settings_adjust(1)
+		return true
+	if keycode == KEY_ENTER or keycode == KEY_KP_ENTER or keycode == KEY_SPACE:
+		settings_activate()
+		return true
+	return false
+
+
+func settings_adjust(direction: int) -> void:
+	var settings := _get_settings()
+	if settings == null or direction == 0:
+		return
+	match settings_index:
+		0:
+			settings.call("adjust_music_volume", SettingsMgr.VOLUME_STEP * direction)
+			AudioFX.sfx(get_tree(), "ui_move")
+		1:
+			settings.call("adjust_sfx_volume", SettingsMgr.VOLUME_STEP * direction)
+			AudioFX.sfx(get_tree(), "ui_move")
+		2, 3, 4:
+			var current := _setting_toggle_state(settings, settings_index)
+			if current != (direction > 0):
+				_toggle_setting(settings, settings_index)
+
+
+func settings_activate() -> void:
+	var settings := _get_settings()
+	if settings_index == SETTINGS_BACK_INDEX:
+		close_settings()
+		return
+	if settings == null:
+		return
+	if settings_index >= 2 and settings_index <= 4:
+		_toggle_setting(settings, settings_index)
+
+
+func _setting_toggle_state(settings: Node, row: int) -> bool:
+	match row:
+		2:
+			return bool(settings.get("music_muted"))
+		3:
+			return bool(settings.get("sfx_muted"))
+		4:
+			return bool(settings.get("fullscreen"))
+	return false
+
+
+func _toggle_setting(settings: Node, row: int) -> void:
+	if settings == null:
+		return
+	var state := false
+	match row:
+		2:
+			settings.call("toggle_music_mute")
+			state = bool(settings.get("music_muted"))
+		3:
+			settings.call("toggle_sfx_mute")
+			state = bool(settings.get("sfx_muted"))
+		4:
+			settings.call("toggle_fullscreen")
+			state = bool(settings.get("fullscreen"))
+		_:
+			return
+	AudioFX.sfx(get_tree(), "ui_confirm" if state else "ui_cancel")
+
+
+func _draw_settings_panel() -> void:
+	var settings := _get_settings()
+	var music_vol := float(settings.get("music_volume")) if settings != null else SettingsMgr.DEFAULT_MUSIC_VOLUME
+	var sfx_vol := float(settings.get("sfx_volume")) if settings != null else SettingsMgr.DEFAULT_SFX_VOLUME
+	var music_mute := bool(settings.get("music_muted")) if settings != null else false
+	var sfx_mute := bool(settings.get("sfx_muted")) if settings != null else false
+	var fullscreen := bool(settings.get("fullscreen")) if settings != null else false
+
+	ui.draw_rect(Rect2(0, 0, 480, 270), Color(0.05, 0.05, 0.1, 0.72))
+	ui.draw_rect(Rect2(96, 40, 288, 190), Color(0.15, 0.14, 0.22, 0.97))
+	ui.draw_rect(Rect2(96, 40, 288, 190), Color("#65E8D6"), false, 2.0)
+	ui.draw_string(font, Vector2(106, 64), "SETTINGS", HORIZONTAL_ALIGNMENT_CENTER, 268, 14, Color("#FFD881"))
+	ui.draw_line(Vector2(120, 72), Vector2(360, 72), Color("#8D7659"), 1.0)
+
+	for i in SETTINGS_ITEMS.size():
+		var row_y := 92 + i * 20
+		var selected := i == settings_index
+		if selected:
+			ui.draw_rect(Rect2(106, row_y - 11, 268, 16), Color(0.23, 0.22, 0.32, 0.95))
+			ui.draw_rect(Rect2(106, row_y - 11, 2, 16), Color("#65E8D6"))
+		var label_col := Color("#FFD881") if selected else Color("#F7E7BC")
+		ui.draw_string(font, Vector2(116, row_y + 1), SETTINGS_ITEMS[i], HORIZONTAL_ALIGNMENT_LEFT, 130, 9, label_col)
+
+		match i:
+			0, 1:
+				var value := music_vol if i == 0 else sfx_vol
+				var muted := music_mute if i == 0 else sfx_mute
+				var bar_rect := Rect2(244, row_y - 5, 84, 6)
+				ui.draw_rect(bar_rect, Color("#191924"))
+				var fill_col := Color("#4A5F72") if muted else Color("#65E8D6")
+				ui.draw_rect(Rect2(bar_rect.position.x, bar_rect.position.y, bar_rect.size.x * clampf(value, 0.0, 1.0), bar_rect.size.y), fill_col)
+				ui.draw_rect(bar_rect, Color("#8D7659"), false, 1.0)
+				ui.draw_string(font, Vector2(332, row_y + 1), "%d%%" % int(round(value * 100.0)), HORIZONTAL_ALIGNMENT_RIGHT, 38, 8, Color("#F7E7BC"))
+			2, 3, 4:
+				var flag := music_mute if i == 2 else (sfx_mute if i == 3 else fullscreen)
+				var state_text := "ON" if flag else "OFF"
+				var state_col := Color("#A6D875") if flag else Color("#9FB1BD")
+				ui.draw_string(font, Vector2(280, row_y + 1), state_text, HORIZONTAL_ALIGNMENT_RIGHT, 90, 9, state_col)
+			5:
+				ui.draw_string(font, Vector2(280, row_y + 1), "ESC", HORIZONTAL_ALIGNMENT_RIGHT, 90, 8, Color("#9FB1BD"))
+
+	ui.draw_string(font, Vector2(106, 216), "UP/DOWN select  •  LEFT/RIGHT adjust  •  ESC back", HORIZONTAL_ALIGNMENT_CENTER, 268, 7, Color("#9FB1BD"))
 
 
 func start_game() -> void:
@@ -485,26 +676,32 @@ func _draw() -> void:
 func _draw_ui() -> void:
 	if screen == Screen.TITLE:
 		ui.draw_rect(Rect2(0, 0, 480, 270), Color(0.08, 0.09, 0.14, 0.78))
-		ui.draw_rect(Rect2(78, 54, 324, 162), Color(0.15, 0.14, 0.22, 0.96))
-		ui.draw_rect(Rect2(78, 54, 324, 162), Color("#A47A52"), false, 2.0)
-		ui.draw_string(font, Vector2(88, 96), "EMBERFALL", HORIZONTAL_ALIGNMENT_CENTER, 304, 24, Color("#FFD881"))
-		ui.draw_string(font, Vector2(88, 118), "THE LAST RAILWAY", HORIZONTAL_ALIGNMENT_CENTER, 304, 11, Color("#65E8D6"))
-		ui.draw_line(Vector2(124, 130), Vector2(356, 130), Color("#8D7659"), 1.0)
-		ui.draw_string(font, Vector2(88, 158), "ENTER / SPACE — Start New Adventure", HORIZONTAL_ALIGNMENT_CENTER, 304, 10, Color("#F7E7BC"))
+		ui.draw_rect(Rect2(78, 50, 324, 172), Color(0.15, 0.14, 0.22, 0.96))
+		ui.draw_rect(Rect2(78, 50, 324, 172), Color("#A47A52"), false, 2.0)
+		ui.draw_string(font, Vector2(88, 92), "EMBERFALL", HORIZONTAL_ALIGNMENT_CENTER, 304, 24, Color("#FFD881"))
+		ui.draw_string(font, Vector2(88, 114), "THE LAST RAILWAY", HORIZONTAL_ALIGNMENT_CENTER, 304, 11, Color("#65E8D6"))
+		ui.draw_line(Vector2(124, 126), Vector2(356, 126), Color("#8D7659"), 1.0)
+		ui.draw_string(font, Vector2(88, 152), "ENTER / SPACE — Start New Adventure", HORIZONTAL_ALIGNMENT_CENTER, 304, 10, Color("#F7E7BC"))
 		if FileAccess.file_exists(save_path):
-			ui.draw_string(font, Vector2(88, 178), "L — Continue Saved Game", HORIZONTAL_ALIGNMENT_CENTER, 304, 10, Color("#A6D875"))
-		ui.draw_string(font, Vector2(88, 202), "Ch. 1: Mossbrook  •  Ch. 2: Station 07  •  Ch. 3: Vesper City", HORIZONTAL_ALIGNMENT_CENTER, 304, 8, Color("#9FB1BD"))
+			ui.draw_string(font, Vector2(88, 170), "L — Continue Saved Game", HORIZONTAL_ALIGNMENT_CENTER, 304, 10, Color("#A6D875"))
+		ui.draw_string(font, Vector2(88, 188), "O — Settings", HORIZONTAL_ALIGNMENT_CENTER, 304, 10, Color("#65E8D6"))
+		ui.draw_string(font, Vector2(88, 208), "Ch. 1: Mossbrook  •  Ch. 2: Station 07  •  Ch. 3: Vesper City", HORIZONTAL_ALIGNMENT_CENTER, 304, 8, Color("#9FB1BD"))
+		return
+
+	if screen == Screen.SETTINGS:
+		_draw_settings_panel()
 		return
 
 	if screen == Screen.PAUSED:
 		ui.draw_rect(Rect2(0, 0, 480, 270), Color(0.05, 0.05, 0.1, 0.65))
-		ui.draw_rect(Rect2(138, 66, 204, 138), Color(0.15, 0.14, 0.22, 0.96))
-		ui.draw_rect(Rect2(138, 66, 204, 138), Color("#A47A52"), false, 2.0)
-		ui.draw_string(font, Vector2(148, 94), "PAUSED", HORIZONTAL_ALIGNMENT_CENTER, 184, 14, Color("#FFD881"))
-		ui.draw_string(font, Vector2(148, 120), "P / ESC — Resume", HORIZONTAL_ALIGNMENT_CENTER, 184, 10, Color("#F7E7BC"))
-		ui.draw_string(font, Vector2(148, 140), "S / F5 — Save Game", HORIZONTAL_ALIGNMENT_CENTER, 184, 10, Color("#A6D875"))
-		ui.draw_string(font, Vector2(148, 160), "L — Load Save", HORIZONTAL_ALIGNMENT_CENTER, 184, 10, Color("#65E8D6"))
-		ui.draw_string(font, Vector2(148, 180), "T — Title Screen", HORIZONTAL_ALIGNMENT_CENTER, 184, 10, Color("#E8927C"))
+		ui.draw_rect(Rect2(134, 58, 212, 154), Color(0.15, 0.14, 0.22, 0.96))
+		ui.draw_rect(Rect2(134, 58, 212, 154), Color("#A47A52"), false, 2.0)
+		ui.draw_string(font, Vector2(144, 84), "PAUSED", HORIZONTAL_ALIGNMENT_CENTER, 192, 14, Color("#FFD881"))
+		ui.draw_string(font, Vector2(144, 108), "P / ESC — Resume", HORIZONTAL_ALIGNMENT_CENTER, 192, 10, Color("#F7E7BC"))
+		ui.draw_string(font, Vector2(144, 128), "S / F5 — Save Game", HORIZONTAL_ALIGNMENT_CENTER, 192, 10, Color("#A6D875"))
+		ui.draw_string(font, Vector2(144, 148), "L — Load Save", HORIZONTAL_ALIGNMENT_CENTER, 192, 10, Color("#65E8D6"))
+		ui.draw_string(font, Vector2(144, 168), "O — Settings", HORIZONTAL_ALIGNMENT_CENTER, 192, 10, Color("#65E8D6"))
+		ui.draw_string(font, Vector2(144, 188), "T — Title Screen", HORIZONTAL_ALIGNMENT_CENTER, 192, 10, Color("#E8927C"))
 		return
 
 	if screen == Screen.VICTORY:

@@ -29,8 +29,10 @@ F                    : Activate Railway Terminal (spawns Guardian MK-01 once pum
 H                    : Drink Healing Potion (+3 HP)
 I                    : Toggle 24-slot Expanded Inventory (PgUp/PgDn to change page)
 J                    : Toggle Quest Journal
-P / Esc              : Pause Menu (Resume / Save / Load / Title)
+P / Esc              : Pause Menu (Resume / Save / Load / Settings / Title)
 F5 (in-game)         : Quick Save
+O (Title / Pause)    : Open Settings panel
+Settings panel       : Up/Down/W/S select, Left/Right/A/D adjust volume or toggle, Enter/Space activate, Esc/O/Backspace back
 
 INCLUDED FEATURES
 -----------------
@@ -75,6 +77,22 @@ Audio Pass (Scripts/Systems/AudioManager.gd + Tools/generate_audio.py)
 - Context-aware music switching by area/boss/screen, with paused-screen ducking and pooled SFX voices
 - All assets regenerate deterministically from Tools/generate_audio.py (pure Python standard library)
 
+Settings & Audio Buses (Scripts/Systems/SettingsManager.gd)
+- Audio buses: Music and SFX (both route to Master) defined in default_bus_layout.tres
+- Title/Pause Settings panel (O): Music Volume, SFX Volume, Music Mute, SFX Mute, Fullscreen, Back
+- Music/SFX volumes step by 10% (default 80%); changes apply immediately to the real AudioServer buses
+- Settings persist in user://emberfall_settings.cfg (sections [audio] and [video]; on Windows:
+  %APPDATA%\Godot\app_userdata\Emberfall - The Last Railway\emberfall_settings.cfg); defaults are 80% / unmuted / windowed
+- Opening Settings from the title or pause menu keeps that screen's music and ducks the Music bus while the panel is open
+- Fullscreen toggles the OS window mode; skipped safely in headless runs
+
+Windows Build & Icon
+- Project icon: res://icon.png (128x128, generated procedurally by Tools/BuildAssetGenerator.gd)
+- Export preset "Windows Desktop" (export_presets.cfg) builds a single-file x86_64 executable with embedded PCK:
+  Builds/Windows/Emberfall.exe (version 1.0.0.0, product "Emberfall - The Last Railway")
+- Tools/ and Builds/ are excluded from the exported PCK
+- Requires Godot 4.8.stable export templates installed in %APPDATA%\Godot\export_templates\4.8.stable\
+
 REBUILDING & VALIDATING (OPTIONAL)
 ----------------------------------
 Everything is already generated and verified. To regenerate assets/world/scenes/audio or re-run checks:
@@ -85,4 +103,12 @@ Everything is already generated and verified. To regenerate assets/world/scenes/
 The rebuild script runs Python (python or py) for STEP 2 to regenerate Audio/Music and Audio/SFX.
 To regenerate audio only:
   python "E:\Pixel art\game2\Tools\generate_audio.py"
+
+To export the Windows release build:
+
+  powershell -ExecutionPolicy Bypass -File "E:\Pixel art\game2\Tools\BuildWindows.ps1"
+
+The export script imports the project, exports preset "Windows Desktop" to
+Builds/Windows/Emberfall.exe, and logs to BuildLog.txt. The output is self-contained
+(embedded PCK) and can be copied to any Windows x64 machine.
 

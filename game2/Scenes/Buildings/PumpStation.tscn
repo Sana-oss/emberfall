@@ -5,9 +5,9 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_np8tc"]
 size = Vector2(144, 56)
 
-[node name="PumpStation" type="StaticBody2D" unique_id=2023120528]
+[node name="PumpStation" type="StaticBody2D" unique_id=1301661173]
 script = ExtResource("1_bn7j3")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2143096082]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1744652579]
 position = Vector2(0, -28)
 shape = SubResource("RectangleShape2D_np8tc")

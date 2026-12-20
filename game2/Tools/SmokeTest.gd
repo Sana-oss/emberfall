@@ -22,6 +22,7 @@ const EXPECTED_SFX := [
 	"door_open", "door_close", "chest_open", "craft", "recycle", "purchase",
 	"sleep", "save", "load", "terminal", "pump_repair", "device_activate",
 	"switch_flip", "swing", "hit", "enemy_die", "energy_pulse", "pulse_explode",
+	"spark_zap", "lance_thrust", "maul_slam", "boomerang_throw", "luma_beam", "luma_tri",
 	"shield", "dodge", "switch", "hurt", "death", "respawn", "heal", "potion",
 	"pickup", "coin", "item_gain", "level_up", "slime_hop", "boss_roar",
 	"boss_hit", "boss_defeat", "gear_volley", "drone_alert", "drone_shot",
@@ -256,11 +257,14 @@ func run_tests() -> void:
 	check(bool(combat.call("cycle_weapon")), "Weapon swap cycles owned weapons")
 	check(str(combat.get("weapon_name")) == "Rusty Wrench" and int(combat.get("weapon_damage")) == 2, "Cycling weapons updates equipped name and damage")
 	check(has_cue(audio, "switch"), "Swapping weapons played switch cue")
-	combat.call("add_item", "Metal Scrap", 13)
-	combat.call("add_item", "Energy Crystal", 5)
+	combat.call("add_item", "Metal Scrap", 20)
+	combat.call("add_item", "Energy Crystal", 7)
 	combat.call("add_coins", 100)
 	check(bool(interior.call("forge_weapon", "signal_lance")), "Forged Signal Lance at weapon bench")
 	check(bool(interior.call("forge_weapon", "rail_maul")), "Forged Rail Maul at weapon bench")
+	check(bool(interior.call("forge_weapon", "tri_bolt")), "Forged Tri-Bolt Prism module at weapon bench")
+	check(bool(companion.call("has_module", "tri_bolt")), "Tri-Bolt Prism added to Luma's owned modules")
+	check(str(combat.get("weapon_name")) == "Rail Maul", "Forging a Luma module does not change Kai's equipped weapon")
 	interior.call("close_weapon_bench")
 	check(not bool(interior.get("weapon_bench_open")) and not bool(player.get("input_locked")), "Weapon bench closes and unlocks player")
 	player.set("attack_timer", 0.0)
@@ -283,6 +287,7 @@ func run_tests() -> void:
 	check(stun_target != null and int(stun_target.get("health")) < 50, "Spark Baton hits for damage")
 	check(stun_target != null and float(stun_target.get("stun_timer")) > 0.0, "Spark Baton stuns slimes on hit")
 	check(is_equal_approx(float(player.get("attack_cooldown")), 0.16), "Spark Baton uses fast 0.16s cooldown")
+	check(has_cue(audio, "spark_zap"), "Spark Baton swing played spark_zap")
 	player.set("attack_timer", 0.0)
 	if stun_target != null and is_instance_valid(stun_target):
 		stun_target.call("take_damage", 99, Vector2.ZERO)
@@ -300,6 +305,7 @@ func run_tests() -> void:
 	player.call("attack")
 	check(lance_target != null and bool(lance_target.get("dead")), "Signal Lance hits a slime 78px away")
 	check(is_equal_approx(float(player.get("attack_cooldown")), 0.36), "Signal Lance uses 0.36s cooldown")
+	check(has_cue(audio, "lance_thrust"), "Signal Lance thrust played lance_thrust")
 	player.set("attack_timer", 0.0)
 
 	# Rail Maul: slow heavy slam whose shockwave also kills a nearby slime
@@ -322,6 +328,7 @@ func run_tests() -> void:
 	check(maul_a != null and bool(maul_a.get("dead")), "Rail Maul crushes its primary target")
 	check(maul_b != null and bool(maul_b.get("dead")), "Rail Maul shockwave kills a slime outside the primary hit")
 	check(is_equal_approx(float(player.get("attack_cooldown")), 0.56), "Rail Maul uses slow 0.56s cooldown")
+	check(has_cue(audio, "maul_slam"), "Rail Maul swing played maul_slam")
 	player.set("attack_timer", 0.0)
 	combat.call("equip_weapon", "railbreaker_wrench")
 
@@ -341,7 +348,23 @@ func run_tests() -> void:
 
 	companion.call("switch_character")
 	check(bool(companion.call("is_luma")), "Switched active character to Luma")
+	check(str(companion.get("equipped_module")) == "tri_bolt", "Forged Tri-Bolt Prism auto-equipped for Luma")
+	check(bool(companion.call("cycle_module")) and str(companion.get("equipped_module")) == "pulse", "Module swap cycles back to Energy Pulse")
 	check(bool(companion.call("try_energy_pulse", Vector2.RIGHT)), "Luma fired EnergyPulse")
+	check(bool(companion.call("cycle_module")) and str(companion.get("equipped_module")) == "tri_bolt", "Module swap cycles to Tri-Bolt Prism")
+	companion.set("energy", 100.0)
+	var pulses_before := 0
+	for child in world.get_node("Objects").get_children():
+		if child.get_script() != null and str(child.get_script().resource_path).ends_with("EnergyPulse.gd"):
+			pulses_before += 1
+	check(bool(companion.call("try_energy_pulse", Vector2.RIGHT)), "Tri-Bolt Prism fires a volley")
+	var pulses_after := 0
+	for child in world.get_node("Objects").get_children():
+		if child.get_script() != null and str(child.get_script().resource_path).ends_with("EnergyPulse.gd"):
+			pulses_after += 1
+	check(pulses_after - pulses_before == 3, "Tri-Bolt Prism spawns 3 bolts (got %d)" % (pulses_after - pulses_before))
+	check(has_cue(audio, "luma_tri"), "Tri-Bolt Prism volley played luma_tri")
+	companion.set("energy", 100.0)
 	companion.set("switch_cooldown", 0.0)
 	player.set("attack_timer", 0.0)
 	companion.call("switch_character")
@@ -406,6 +429,7 @@ func run_tests() -> void:
 			boom_b = e
 	player.set("attack_timer", 0.0)
 	player.call("attack")
+	check(has_cue(audio, "boomerang_throw"), "Gear Boomerang throw played boomerang_throw")
 	var boomerang = world.get_node("Objects").get_node_or_null("GearBoomerang")
 	check(boomerang != null, "Gear Boomerang projectile spawned on attack")
 	if boomerang != null:
@@ -417,6 +441,61 @@ func run_tests() -> void:
 	check(not is_instance_valid(boomerang) or boomerang.is_queued_for_deletion(), "Gear Boomerang returns to the player and despawns")
 	check(is_equal_approx(float(player.get("attack_cooldown")), 0.42), "Gear Boomerang uses 0.42s cooldown")
 	player.set("attack_timer", 0.0)
+
+	# Prism Beam at the Tinker stall (1 Battery + 2 Energy Crystal + 50g)
+	combat.call("add_item", "Battery", 1)
+	combat.call("add_item", "Energy Crystal", 2)
+	combat.call("add_coins", 50)
+	ch3.call("use_market_stall", "stall_luma")
+	check(bool(companion.call("has_module", "prism_beam")), "Tinker stall unlocks Prism Beam module")
+	check(str(companion.get("equipped_module")) == "prism_beam", "Prism Beam auto-equips for Luma")
+
+	# Switch to Luma and fire a piercing beam through two aligned slimes
+	companion.set("switch_cooldown", 0.0)
+	player.set("attack_timer", 0.0)
+	companion.call("switch_character")
+	check(bool(companion.call("is_luma")), "Switched to Luma for Prism Beam test")
+	companion.set("energy", 100.0)
+	player.global_position = Vector2(800, 760)
+	player.facing_direction = Vector2.RIGHT
+	combat.call("spawn_enemy", Vector2(840, 758), 0)
+	combat.call("spawn_enemy", Vector2(900, 758), 0)
+	var pierce_a = null
+	var pierce_b = null
+	for e in get_nodes_in_group("enemies"):
+		if not is_instance_valid(e):
+			continue
+		if e.global_position.distance_to(Vector2(840, 758)) < 2.0:
+			pierce_a = e
+		elif e.global_position.distance_to(Vector2(900, 758)) < 2.0:
+			pierce_b = e
+	var objects_node = world.get_node("Objects")
+	var existing_pulses := {}
+	for child in objects_node.get_children():
+		if child.get_script() != null and str(child.get_script().resource_path).ends_with("EnergyPulse.gd"):
+			existing_pulses[child.get_instance_id()] = true
+	player.set("attack_timer", 0.0)
+	player.call("attack")
+	check(has_cue(audio, "luma_beam"), "Prism Beam fired with luma_beam cue")
+	check(is_equal_approx(float(player.get("attack_cooldown")), 0.55), "Prism Beam uses 0.55s cooldown")
+	var beam = null
+	for child in objects_node.get_children():
+		if child.get_script() != null and str(child.get_script().resource_path).ends_with("EnergyPulse.gd") and not existing_pulses.has(child.get_instance_id()):
+			beam = child
+	check(beam != null, "Prism Beam projectile spawned")
+	if beam != null:
+		check(bool(beam.get("pierce")), "Prism Beam projectile has pierce enabled")
+		# Exercise the projectile's hit handler directly (fresh bodies are not in
+		# the physics broadphase until the next physics step).
+		beam.call("_hit_target", pierce_a, player.global_position)
+		beam.call("_hit_target", pierce_a, player.global_position)
+		beam.call("_hit_target", pierce_b, player.global_position)
+		beam.call("queue_free")
+	check(pierce_a != null and bool(pierce_a.get("dead")) and pierce_b != null and bool(pierce_b.get("dead")), "Prism Beam pierces and kills two aligned slimes")
+	player.set("attack_timer", 0.0)
+	companion.set("switch_cooldown", 0.0)
+	companion.call("switch_character")
+	check(not bool(companion.call("is_luma")), "Switched back to Kai after Prism Beam test")
 
 	# Fishing pond
 	ch3.call("go_fishing")
@@ -468,8 +547,11 @@ func run_tests() -> void:
 	if wilds != null:
 		wilds.set("king_defeated", false)
 		wilds.set("chest_opened", false)
+	companion.set("equipped_module", "pulse")
 	director.call("load_game")
 	check(bool(companion.get("luma_unlocked")), "Save/load restored Luma unlock")
+	check(Array(companion.get("owned_modules")).size() == 3, "Save/load restored all 3 Luma modules")
+	check(str(companion.get("equipped_module")) == "prism_beam", "Save/load restored equipped Luma module")
 	if wilds != null:
 		check(bool(wilds.get("king_defeated")) and bool(wilds.get("chest_opened")), "Save/load restored Whisperwood Wilds progress")
 	check(bool(ch2.get("generator_repaired")), "Save/load restored lab generator")

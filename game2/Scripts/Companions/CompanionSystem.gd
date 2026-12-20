@@ -18,6 +18,10 @@ const AudioFX = preload(
 	"res://Scripts/Systems/AudioManager.gd"
 )
 
+const LumaDB = preload(
+	"res://Scripts/Combat/LumaModuleDatabase.gd"
+)
+
 enum Character {
 	KAI,
 	LUMA
@@ -50,6 +54,10 @@ var shield_cooldown := 0.0
 var switch_cooldown := 0.0
 var energy_delay := 0.0
 var stamina_delay := 0.0
+
+var owned_modules: Array[String] = ["pulse"]
+var equipped_module := "pulse"
+var last_pulse_cooldown := 0.30
 
 var follower: Node2D
 
@@ -177,6 +185,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			switch_character()
 
 			get_viewport().set_input_as_handled()
+			return
+
+		if event.keycode == KEY_X:
+			if bool(player.get_meta("inventory_open", false)) or bool(player.get("input_locked")):
+				return
+			# While playing as Luma, X swaps Energy Pulse modules.
+			# While playing as Kai, CombatManager handles X for weapons.
+			if is_luma() and cycle_module():
+				get_viewport().set_input_as_handled()
 
 
 func switch_character() -> void:
@@ -221,6 +238,72 @@ func get_character_name() -> String:
 
 func is_luma() -> bool:
 	return active_character == Character.LUMA
+
+
+# =====================================
+# LUMA MODULES
+# =====================================
+
+func has_module(id: String) -> bool:
+	return owned_modules.has(id)
+
+
+func get_owned_modules() -> Array[String]:
+	return owned_modules.duplicate()
+
+
+func get_module_data(id: String = "") -> Dictionary:
+	return LumaDB.get_module(id if id != "" else equipped_module)
+
+
+func get_module_name() -> String:
+	return LumaDB.display_name(equipped_module)
+
+
+func get_module_summary() -> String:
+	return LumaDB.summary(equipped_module)
+
+
+func equip_module(id: String) -> bool:
+	if not owned_modules.has(id):
+		return false
+	equipped_module = id
+	resources_changed.emit()
+	return true
+
+
+## Adds a module to Luma's collection. Returns true when it was newly unlocked.
+func unlock_module(id: String, equip: bool = true) -> bool:
+	if not LumaDB.has_module(id):
+		return false
+	var is_new := not owned_modules.has(id)
+	if is_new:
+		owned_modules.append(id)
+	if equip or equipped_module == "":
+		equip_module(id)
+	return is_new
+
+
+## Swaps to the next owned module (X while playing as Luma).
+func cycle_module() -> bool:
+	if owned_modules.size() <= 1:
+		return false
+	var idx := owned_modules.find(equipped_module)
+	if idx < 0:
+		idx = 0
+	var next_id := owned_modules[(idx + 1) % owned_modules.size()]
+	if next_id == equipped_module:
+		return false
+	equip_module(next_id)
+	AudioFX.sfx(get_tree(), "switch")
+	if combat_manager != null and is_instance_valid(player):
+		combat_manager.call(
+			"show_floating_text",
+			player.global_position + Vector2(0, -40),
+			"Equipped: %s" % LumaDB.display_name(next_id),
+			Color("#65E8D6")
+		)
+	return true
 
 
 func update_visuals() -> void:
@@ -360,7 +443,10 @@ func try_energy_pulse(direction: Vector2) -> bool:
 	if not is_luma():
 		return false
 
-	if energy < pulse_cost:
+	var data := LumaDB.get_module(equipped_module)
+	var cost := float(data.get("cost", pulse_cost))
+
+	if energy < cost:
 		return false
 
 	if shield_active:
@@ -368,17 +454,20 @@ func try_energy_pulse(direction: Vector2) -> bool:
 
 	if direction.length_squared() < 0.01:
 		direction = Vector2.DOWN
+	direction = direction.normalized()
 
-	energy -= pulse_cost
+	energy -= cost
 	energy_delay = 1.2
+	last_pulse_cooldown = float(data.get("cooldown", 0.30))
 
-	AudioFX.sfx(get_tree(), "energy_pulse")
+	AudioFX.sfx(
+		get_tree(),
+		str(data.get("sfx", "energy_pulse")),
+		float(data.get("swing_pitch", 1.0)),
+		0.06
+	)
 
-	var pulse = ENERGY_PULSE.new()
-
-	objects.add_child(pulse)
-
-	var attack_damage := 2
+	var attack_damage := int(data.get("damage", 2))
 
 	if combat_manager != null:
 		var current_level := int(
@@ -389,12 +478,33 @@ func try_energy_pulse(direction: Vector2) -> bool:
 			float(current_level - 1) / 2.0
 		)
 
-	pulse.configure(
-		player.global_position + Vector2(0, -5),
-		direction,
-		attack_damage,
-		player
-	)
+	var count := maxi(1, int(data.get("projectiles", 1)))
+	var spread := float(data.get("spread", 0.0))
+	var start_position: Vector2 = player.global_position + Vector2(0, -5)
+	var options := {
+		"speed": float(data.get("speed", 250.0)),
+		"maximum_distance": float(data.get("range", 190.0)),
+		"pierce": bool(data.get("pierce", false)),
+		"radius": float(data.get("radius", 5.0)),
+		"color": data.get("color", Color("#65E8D6")),
+		"secondary": data.get("secondary", Color("#D6FFF9")),
+	}
+
+	for i in range(count):
+		var angle := 0.0
+		if count > 1:
+			angle = lerpf(-spread, spread, float(i) / float(count - 1))
+		var dir := direction.rotated(angle)
+		var pulse = ENERGY_PULSE.new()
+		pulse.name = "LumaPulse"
+		objects.add_child(pulse)
+		pulse.configure(
+			start_position,
+			dir,
+			attack_damage,
+			player,
+			options
+		)
 
 	luma_player_visual.play_cast()
 
@@ -522,7 +632,9 @@ func get_save_data() -> Dictionary:
 		"unlocked": luma_unlocked,
 		"active_character": active_character,
 		"energy": energy,
-		"stamina": stamina
+		"stamina": stamina,
+		"owned_modules": owned_modules.duplicate(),
+		"equipped_module": equipped_module
 	}
 
 
@@ -536,6 +648,20 @@ func restore_save_data(data: Dictionary) -> void:
 		Character.KAI,
 		Character.LUMA
 	)
+
+	owned_modules.clear()
+	var saved_modules = data.get("owned_modules", [])
+	if saved_modules is Array:
+		for id in saved_modules:
+			var sid := str(id)
+			if LumaDB.has_module(sid) and not owned_modules.has(sid):
+				owned_modules.append(sid)
+	if owned_modules.is_empty():
+		owned_modules.append("pulse")
+	var saved_equipped := str(data.get("equipped_module", "pulse"))
+	if not owned_modules.has(saved_equipped):
+		saved_equipped = owned_modules[0]
+	equipped_module = saved_equipped
 
 	if not luma_unlocked:
 		active_character = Character.KAI

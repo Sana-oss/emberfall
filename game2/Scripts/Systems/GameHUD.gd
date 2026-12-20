@@ -46,8 +46,12 @@ func _draw() -> void:
 		draw_string(font, Vector2(380, 19), "DAY %d" % day_num, HORIZONTAL_ALIGNMENT_LEFT, 84, 9, GOLD)
 		draw_string(font, Vector2(380, 29), time_str, HORIZONTAL_ALIGNMENT_LEFT, 84, 9, TEXT)
 		if is_instance_valid(combat_manager):
-			var weapon := str(combat_manager.get("weapon_name"))
-			draw_string(font, Vector2(380, 42), weapon, HORIZONTAL_ALIGNMENT_LEFT, 88, 7, Color("#65E8D6"))
+			var badge := str(combat_manager.get("weapon_name"))
+			if bool(player.get_meta("playing_luma", false)):
+				var comp = player.get_meta("companion_system", null)
+				if comp != null and comp.has_method("get_module_name"):
+					badge = str(comp.call("get_module_name"))
+			draw_string(font, Vector2(380, 42), badge, HORIZONTAL_ALIGNMENT_LEFT, 88, 7, Color("#65E8D6"))
 
 	# Subtle compact controls hint at bottom (hidden inside dialogue, lab, or city)
 	if not bool(player.get_meta("inside_building", false)) and not bool(player.get_meta("inside_lab", false)) and not bool(player.get_meta("inside_city", false)):

@@ -133,7 +133,7 @@ func validate() -> void:
 		push_error("GameHUD combat_manager reference not connected.")
 		errors += 1
 
-	for weapon_script in ["res://Scripts/Combat/WeaponDatabase.gd", "res://Scripts/Combat/GearBoomerang.gd"]:
+	for weapon_script in ["res://Scripts/Combat/WeaponDatabase.gd", "res://Scripts/Combat/LumaModuleDatabase.gd", "res://Scripts/Combat/GearBoomerang.gd"]:
 		if not ResourceLoader.exists(weapon_script):
 			push_error("Missing weapon script: " + weapon_script)
 			errors += 1
@@ -160,6 +160,7 @@ func validate() -> void:
 		"door_open", "door_close", "chest_open", "craft", "recycle", "purchase",
 		"sleep", "save", "load", "terminal", "pump_repair", "device_activate",
 		"switch_flip", "swing", "hit", "enemy_die", "energy_pulse", "pulse_explode",
+		"spark_zap", "lance_thrust", "maul_slam", "boomerang_throw", "luma_beam", "luma_tri",
 		"shield", "dodge", "switch", "hurt", "death", "respawn", "heal", "potion",
 		"pickup", "coin", "item_gain", "level_up", "slime_hop", "boss_roar",
 		"boss_hit", "boss_defeat", "gear_volley", "drone_alert", "drone_shot",

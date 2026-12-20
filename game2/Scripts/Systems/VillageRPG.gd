@@ -180,7 +180,7 @@ func talk_to_mira() -> void:
 			else:
 				show_dialogue("Mira", "Steel Wrench: %d/5 Scrap, %d/2 Crystal, %d/50 Gold. Try my workshop recycler with [R]! It makes Guardian MK-01 much easier." % [scrap, crystals, coins])
 		_:
-			show_dialogue("Mira", "My workshop's Weapon Bench [R] forges the Spark Baton, Signal Lance & Rail Maul. Press X to swap weapons!")
+			show_dialogue("Mira", "My workshop's Weapon Bench [R] forges Spark Baton, Signal Lance, Rail Maul & Luma's Tri-Bolt Prism. Press X to swap!")
 
 
 func talk_to_otis() -> void:

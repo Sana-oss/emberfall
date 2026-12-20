@@ -35,14 +35,16 @@ const NPC_POSITIONS := {
 }
 
 const MARKET_STALLS := [
-	{"id": "stall_potion", "label": "Apothecary: Healing Potion (7g)", "pos": Vector2(120, 250)},
-	{"id": "stall_copper", "label": "Minerals: Copper Ore (6g)", "pos": Vector2(240, 250)},
-	{"id": "stall_battery", "label": "Tinker: Craft Battery (1 Crystal + 2 Ore)", "pos": Vector2(360, 250)},
-	{"id": "stall_noodles", "label": "Noodle Cart: Full Heal (5g)", "pos": Vector2(480, 250)},
-	{"id": "stall_boomerang", "label": "Tinker: Gear Boomerang (1 Battery + 1 Crystal + 45g)", "pos": Vector2(600, 250)}
+	{"id": "stall_potion", "label": "Apothecary: Healing Potion (7g)", "pos": Vector2(70, 250)},
+	{"id": "stall_copper", "label": "Minerals: Copper Ore (6g)", "pos": Vector2(175, 250)},
+	{"id": "stall_battery", "label": "Tinker: Craft Battery (1 Crystal + 2 Ore)", "pos": Vector2(280, 250)},
+	{"id": "stall_noodles", "label": "Noodle Cart: Full Heal (5g)", "pos": Vector2(385, 250)},
+	{"id": "stall_boomerang", "label": "Tinker: Gear Boomerang (1 Battery + 1 Crystal + 45g)", "pos": Vector2(490, 250)},
+	{"id": "stall_luma", "label": "Tinker: Prism Beam (1 Battery + 2 Crystal + 50g)", "pos": Vector2(595, 250)}
 ]
 
 const WeaponDB = preload("res://Scripts/Combat/WeaponDatabase.gd")
+const LumaDB = preload("res://Scripts/Combat/LumaModuleDatabase.gd")
 
 var inside_city := false
 var visited_city := false
@@ -379,7 +381,7 @@ func talk_to_npc(id: String) -> void:
 		"vex":
 			show_dialogue("Conductor Vex", "Mossbrook Express runs right here! Step onto the tracks and press [R] to head home anytime.")
 		"sable":
-			show_dialogue("Sable", "Night Market stays lit till dawn! Grab noodles for HP or craft a Battery at the Tinker stall.")
+			show_dialogue("Sable", "Night Market stays lit till dawn! The Tinker builds batteries, the Gear Boomerang, and Luma's Prism Beam.")
 		"orin":
 			show_dialogue("Archivist Orin", "The last train fled here to keep the Clock Tower burning. Restore the tower relay with Luma!")
 		"nora":
@@ -465,6 +467,24 @@ func use_market_stall(id: String) -> void:
 			else:
 				AudioFX.sfx(get_tree(), "ui_cancel")
 				show_message("Gear Boomerang needs 1 Battery + 1 Energy Crystal + 45 Gold.")
+		"stall_luma":
+			var luma_cost: Dictionary = LumaDB.BEAM_COST
+			if companion_system == null:
+				AudioFX.sfx(get_tree(), "ui_cancel")
+				show_message("Luma is not with you yet!")
+			elif bool(companion_system.call("has_module", "prism_beam")):
+				AudioFX.sfx(get_tree(), "ui_cancel")
+				show_message("You already own the Prism Beam!")
+			elif inv_count("Battery") >= int(luma_cost["battery"]) and inv_count("Energy Crystal") >= int(luma_cost["crystal"]) and int(combat_manager.get("coins")) >= int(luma_cost["coins"]):
+				combat_manager.call("remove_item", "Battery", int(luma_cost["battery"]))
+				combat_manager.call("remove_item", "Energy Crystal", int(luma_cost["crystal"]))
+				combat_manager.call("spend_coins", int(luma_cost["coins"]))
+				AudioFX.sfx(get_tree(), "craft")
+				companion_system.call("unlock_module", "prism_beam")
+				show_message("Tinker built the Prism Beam! Play as Luma [Tab], press X to swap.")
+			else:
+				AudioFX.sfx(get_tree(), "ui_cancel")
+				show_message("Prism Beam needs 1 Battery + 2 Energy Crystals + 50 Gold.")
 
 
 func go_fishing() -> void:
@@ -765,7 +785,7 @@ func _draw() -> void:
 		var sy := sp.y - 36
 		rect(sx, sy, 80, 42, OUTLINE)
 		rect(sx + 2, sy + 2, 76, 38, Color("#7D4E35"))
-		var stripe: Color = [Color("#C9524C"), Color("#4B8FB3"), Color("#C99242"), Color("#529972"), Color("#7A5FA8")][i % 5]
+		var stripe: Color = [Color("#C9524C"), Color("#4B8FB3"), Color("#C99242"), Color("#529972"), Color("#7A5FA8"), Color("#3E9C8C")][i % 6]
 		for k in range(8):
 			rect(sx + 2 + k * 9.5, sy - 6, 9, 14, stripe if k % 2 == 0 else Color("#F5E7C9"))
 	for lx in range(60, 540, 60):

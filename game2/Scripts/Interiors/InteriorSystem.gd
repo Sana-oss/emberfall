@@ -16,6 +16,7 @@ const ROOM_ORIGIN := Vector2(2200, 400)
 const ROOM_SIZE := Vector2(480, 270)
 const AudioFX = preload("res://Scripts/Systems/AudioManager.gd")
 const WeaponDB = preload("res://Scripts/Combat/WeaponDatabase.gd")
+const LumaDB = preload("res://Scripts/Combat/LumaModuleDatabase.gd")
 
 var inside := false
 var transitioning := false
@@ -959,16 +960,48 @@ func close_weapon_bench() -> void:
 	AudioFX.sfx(get_tree(), "ui_close")
 
 
+func _get_companion() -> Node:
+	if is_instance_valid(player) and player.has_method("get_companion_system"):
+		return player.call("get_companion_system")
+	return null
+
+
+func _bench_entry_info(id: String) -> Dictionary:
+	if LumaDB.has_module(id):
+		return LumaDB.get_module(id)
+	return WeaponDB.get_weapon(id)
+
+
+func _bench_owned(id: String) -> bool:
+	if LumaDB.has_module(id):
+		var comp := _get_companion()
+		return comp != null and bool(comp.call("has_module", id))
+	return combat_manager != null and bool(combat_manager.call("has_weapon", id))
+
+
+func _bench_summary(id: String) -> String:
+	if LumaDB.has_module(id):
+		return LumaDB.summary(id)
+	return WeaponDB.summary(id)
+
+
 func forge_weapon(id: String) -> bool:
 	if combat_manager == null:
 		return false
-	var data := WeaponDB.get_weapon(id)
-	if bool(combat_manager.call("has_weapon", id)):
+	if not LumaDB.has_module(id) and not WeaponDB.has_weapon(id):
+		return false
+	var data := _bench_entry_info(id)
+	if _bench_owned(id):
 		AudioFX.sfx(get_tree(), "ui_cancel")
 		show_message("Already forged: %s." % str(data["name"]))
 		return false
 	var recipe := WeaponDB.bench_recipe(id)
 	if recipe.is_empty():
+		return false
+	var is_module := LumaDB.has_module(id)
+	if is_module and _get_companion() == null:
+		AudioFX.sfx(get_tree(), "ui_cancel")
+		show_message("Luma's module socket is not available.")
 		return false
 
 	var scrap_cost := int(recipe.get("scrap", 0))
@@ -992,9 +1025,14 @@ func forge_weapon(id: String) -> bool:
 	if coin_cost > 0:
 		combat_manager.call("spend_coins", coin_cost)
 
-	combat_manager.call("unlock_weapon", id)
-	AudioFX.sfx(get_tree(), "craft")
-	show_message("Forged %s! Press X to swap weapons." % str(data["name"]))
+	if is_module:
+		_get_companion().call("unlock_module", id)
+		AudioFX.sfx(get_tree(), "craft")
+		show_message("Forged %s! Play as Luma [Tab], press X to swap." % str(data["name"]))
+	else:
+		combat_manager.call("unlock_weapon", id)
+		AudioFX.sfx(get_tree(), "craft")
+		show_message("Forged %s! Press X to swap weapons." % str(data["name"]))
 	return true
 
 
@@ -1678,35 +1716,38 @@ func draw_interface() -> void:
 
 func _draw_weapon_bench_menu() -> void:
 	ui.draw_rect(Rect2(0, 0, 480, 270), Color(0.05, 0.05, 0.1, 0.55))
-	draw_ui_panel(70, 26, 340, 214)
-	ui.draw_string(font, Vector2(80, 48), "WEAPON BENCH", HORIZONTAL_ALIGNMENT_CENTER, 320, 14, Color("#FFD881"))
-	ui.draw_line(Vector2(90, 56), Vector2(390, 56), Color("#8D7659"), 1.0)
+	draw_ui_panel(70, 16, 340, 236)
+	ui.draw_string(font, Vector2(80, 38), "WEAPON BENCH", HORIZONTAL_ALIGNMENT_CENTER, 320, 14, Color("#FFD881"))
+	ui.draw_line(Vector2(90, 45), Vector2(390, 45), Color("#8D7659"), 1.0)
 
 	var coins := int(combat_manager.get("coins")) if combat_manager != null else 0
 	for i in range(WeaponDB.BENCH_RECIPES.size()):
 		var recipe: Dictionary = WeaponDB.BENCH_RECIPES[i]
 		var id := str(recipe["id"])
-		var data := WeaponDB.get_weapon(id)
-		var owned := combat_manager != null and bool(combat_manager.call("has_weapon", id))
-		var row_y := 80 + i * 40
+		var is_module := LumaDB.has_module(id)
+		var data := _bench_entry_info(id)
+		var owned := _bench_owned(id)
+		var row_y := 66 + i * 36
 		var selected := i == weapon_bench_index
 		if selected:
-			ui.draw_rect(Rect2(80, row_y - 14, 320, 35), Color(0.23, 0.22, 0.32, 0.95))
-			ui.draw_rect(Rect2(80, row_y - 14, 2, 35), Color("#65E8D6"))
+			ui.draw_rect(Rect2(80, row_y - 12, 320, 32), Color(0.23, 0.22, 0.32, 0.95))
+			ui.draw_rect(Rect2(80, row_y - 12, 2, 32), Color("#65E8D6"))
 		var name_col := Color("#FFD881") if selected else Color("#F7E7BC")
-		ui.draw_string(font, Vector2(90, row_y), str(data["name"]), HORIZONTAL_ALIGNMENT_LEFT, 170, 11, name_col)
-		ui.draw_string(font, Vector2(90, row_y + 11), WeaponDB.summary(id), HORIZONTAL_ALIGNMENT_LEFT, 170, 7, Color("#9FB1BD"))
+		ui.draw_string(font, Vector2(90, row_y), str(data["name"]), HORIZONTAL_ALIGNMENT_LEFT, 150, 10, name_col)
+		if is_module:
+			ui.draw_string(font, Vector2(236, row_y), "LUMA", HORIZONTAL_ALIGNMENT_LEFT, 36, 7, Color("#B58CFF"))
+		ui.draw_string(font, Vector2(90, row_y + 10), _bench_summary(id), HORIZONTAL_ALIGNMENT_LEFT, 200, 7, Color("#9FB1BD"))
 		var status_col := Color("#A6D875") if owned else Color("#FFDF9E")
 		var status_text := "OWNED" if owned else "%dg  %d Scrap  %d Crystal" % [
 			int(recipe["coins"]), int(recipe["scrap"]), int(recipe["crystal"])
 		]
 		ui.draw_string(font, Vector2(250, row_y), status_text, HORIZONTAL_ALIGNMENT_RIGHT, 142, 8, status_col)
-		ui.draw_string(font, Vector2(90, row_y + 21), str(data["description"]), HORIZONTAL_ALIGNMENT_LEFT, 306, 8, Color("#C9D6DE"))
+		ui.draw_string(font, Vector2(90, row_y + 19), str(data["description"]), HORIZONTAL_ALIGNMENT_LEFT, 306, 8, Color("#C9D6DE"))
 
-	ui.draw_string(font, Vector2(80, 202), "UP/DOWN select  •  ENTER/R forge  •  ESC close", HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color("#9FB1BD"))
-	ui.draw_string(font, Vector2(80, 214), "Gold: %d" % coins, HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color("#FFDF9E"))
+	ui.draw_string(font, Vector2(80, 214), "UP/DOWN select  •  ENTER/R forge  •  ESC close", HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color("#9FB1BD"))
+	ui.draw_string(font, Vector2(80, 225), "Gold: %d" % coins, HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color("#FFDF9E"))
 	if message_timer > 0.0 and message != "":
-		ui.draw_string(font, Vector2(80, 232), message, HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color("#FFF1CF"))
+		ui.draw_string(font, Vector2(80, 240), message, HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color("#FFF1CF"))
 
 
 func draw_ui_panel(

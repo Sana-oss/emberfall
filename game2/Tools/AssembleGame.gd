@@ -41,6 +41,7 @@ func check_scripts() -> bool:
 		"Systems/GameDirector",
 		"Combat/CombatManager",
 		"Combat/WeaponDatabase",
+		"Combat/LumaModuleDatabase",
 		"Combat/GearBoomerang",
 		"Combat/EnergyPulse",
 		"Enemies/Slime",

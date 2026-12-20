@@ -85,6 +85,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.keycode == KEY_X:
 		if bool(player.get_meta("inventory_open", false)) or bool(player.get("input_locked")):
 			return
+		# While playing as Luma, X swaps Energy Pulse modules (handled by CompanionSystem).
+		if bool(player.get_meta("playing_luma", false)):
+			return
 		if owned_weapons.size() > 1:
 			cycle_weapon()
 			get_viewport().set_input_as_handled()
@@ -293,8 +296,10 @@ func _on_player_attack(direction: Vector2) -> void:
 						killed_any = true
 					create_particles(enemy.global_position + Vector2(0, -10), hit_color, 12)
 					hit_any = true
-			# Impact dust ring
+			# Impact dust ring + heavy impact boom
 			create_particles(hit_center + Vector2(0, 6), Color("#C9B38C"), 14)
+			if hit_any:
+				AudioFX.sfx(get_tree(), "maul_slam", 1.35, 0.06)
 			_resolve_hit_feedback(data, hit_any, killed_any, true)
 
 		_:  # melee arc (wrenches, baton)
@@ -334,7 +339,6 @@ func _throw_boomerang(data: Dictionary, direction: Vector2) -> void:
 	gear.damage = int(data.get("damage", 2))
 	gear.knockback = float(data.get("knockback", 45.0))
 	parent_node.add_child(gear)
-	AudioFX.sfx(get_tree(), "swing", float(data.get("swing_pitch", 1.2)), 0.08)
 
 
 ## Called by GearBoomerang when it touches an enemy.

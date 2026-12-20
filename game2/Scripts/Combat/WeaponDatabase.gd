@@ -33,9 +33,10 @@ const NAME_TO_ID := {
 
 ## Weapons forged at Mira's Weapon Bench (InteriorSystem).
 const BENCH_RECIPES := [
-	{"id": "spark_baton", "scrap": 4, "crystal": 0, "coins": 25},
-	{"id": "signal_lance", "scrap": 5, "crystal": 2, "coins": 40},
-	{"id": "rail_maul", "scrap": 8, "crystal": 3, "coins": 60},
+	{"id": "spark_baton", "kind": "weapon", "scrap": 4, "crystal": 0, "coins": 25},
+	{"id": "signal_lance", "kind": "weapon", "scrap": 5, "crystal": 2, "coins": 40},
+	{"id": "rail_maul", "kind": "weapon", "scrap": 8, "crystal": 3, "coins": 60},
+	{"id": "tri_bolt", "kind": "module", "scrap": 5, "crystal": 2, "coins": 45},
 ]
 
 ## Gear Boomerang recipe at Vesper City's Tinker stall (ChapterThree).
@@ -152,7 +153,8 @@ const WEAPONS := {
 		"kill_hitstop": 0.055,
 		"shake": 1.6,
 		"kill_shake": 3.2,
-		"swing_pitch": 1.35,
+		"swing_sfx": "spark_zap",
+		"swing_pitch": 1.0,
 		"primary": Color("#FFE27A"),
 		"secondary": Color("#65E8D6"),
 		"description": "Fast jabs (0.16s) that briefly stun enemies.",
@@ -172,7 +174,8 @@ const WEAPONS := {
 		"kill_hitstop": 0.075,
 		"shake": 2.4,
 		"kill_shake": 4.8,
-		"swing_pitch": 1.1,
+		"swing_sfx": "lance_thrust",
+		"swing_pitch": 1.0,
 		"primary": Color("#DCE2E8"),
 		"secondary": Color("#65E8D6"),
 		"description": "Long 76px thrust with heavy knockback.",
@@ -193,7 +196,8 @@ const WEAPONS := {
 		"kill_hitstop": 0.10,
 		"shake": 4.5,
 		"kill_shake": 7.0,
-		"swing_pitch": 0.72,
+		"swing_sfx": "maul_slam",
+		"swing_pitch": 0.95,
 		"primary": Color("#C6CDD4"),
 		"secondary": Color("#C97542"),
 		"description": "Slow 5 DMG slam with shockwave and big knockback.",
@@ -211,7 +215,8 @@ const WEAPONS := {
 		"kill_hitstop": 0.05,
 		"shake": 1.8,
 		"kill_shake": 3.5,
-		"swing_pitch": 1.2,
+		"swing_sfx": "boomerang_throw",
+		"swing_pitch": 1.0,
 		"primary": Color("#FFD881"),
 		"secondary": Color("#C97542"),
 		"description": "Thrown gear flies out and back, hitting all foes.",

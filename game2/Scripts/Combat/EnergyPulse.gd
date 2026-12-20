@@ -10,6 +10,12 @@ var maximum_distance := 190.0
 var travelled := 0.0
 var damage := 2
 
+var pierce := false
+var radius := 5.0
+var color := Color("#65E8D6")
+var secondary := Color("#D6FFF9")
+var hit_targets := {}
+
 var source_body: CharacterBody2D
 
 var elapsed := 0.0
@@ -22,12 +28,19 @@ func configure(
 	start_position: Vector2,
 	attack_direction: Vector2,
 	attack_damage: int,
-	attacker: CharacterBody2D
+	attacker: CharacterBody2D,
+	options: Dictionary = {}
 ) -> void:
 	global_position = start_position
 	direction = attack_direction.normalized()
 	damage = attack_damage
 	source_body = attacker
+	speed = float(options.get("speed", speed))
+	maximum_distance = float(options.get("maximum_distance", maximum_distance))
+	pierce = bool(options.get("pierce", pierce))
+	radius = float(options.get("radius", radius))
+	color = options.get("color", color)
+	secondary = options.get("secondary", secondary)
 
 
 func _physics_process(delta: float) -> void:
@@ -59,18 +72,27 @@ func _physics_process(delta: float) -> void:
 	)
 
 	if not result.is_empty():
+		var target = result["collider"]
+		var is_enemy_hit: bool = is_instance_valid(target) and target.is_in_group("enemies")
+
+		if pierce and is_enemy_hit:
+			# Piercing beams damage each enemy once and keep flying.
+			_hit_target(target, start - direction * 12.0)
+			trail.push_front(start)
+			if trail.size() > 8:
+				trail.pop_back()
+			global_position = destination
+			travelled += distance
+			if travelled >= maximum_distance:
+				explode()
+				return
+			queue_redraw()
+			return
+
 		global_position = result["position"]
 
-		var target = result["collider"]
-
-		if is_instance_valid(target):
-			if target.is_in_group("enemies"):
-				if target.has_method("take_damage"):
-					target.call(
-						"take_damage",
-						damage,
-						start - direction * 12.0
-					)
+		if not pierce and is_enemy_hit:
+			_hit_target(target, start - direction * 12.0)
 
 		explode()
 		return
@@ -90,12 +112,24 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## Applies damage to an enemy once per projectile (piercing beams reuse this).
+func _hit_target(target: Node, from_position: Vector2) -> void:
+	if not is_instance_valid(target) or not target.is_in_group("enemies"):
+		return
+	var target_id: int = target.get_instance_id()
+	if hit_targets.has(target_id):
+		return
+	hit_targets[target_id] = true
+	if target.has_method("take_damage"):
+		target.call("take_damage", damage, from_position)
+
+
 func explode() -> void:
 	if exploded:
 		return
 
 	exploded = true
-	AudioFX.sfx(get_tree(), "pulse_explode", 1.0, 0.08)
+	AudioFX.sfx(get_tree(), "pulse_explode", 0.82 if pierce else 1.0, 0.08)
 
 	var parent_node := get_parent()
 
@@ -114,7 +148,7 @@ func explode() -> void:
 	particles.initial_velocity_max = 72.0
 	particles.scale_amount_min = 1.0
 	particles.scale_amount_max = 2.0
-	particles.color = ENERGY
+	particles.color = color
 	particles.finished.connect(particles.queue_free)
 	particles.emitting = true
 
@@ -128,34 +162,38 @@ func _draw() -> void:
 		draw_circle(
 			to_local(trail[i]),
 			maxf(0.6, alpha * 3.0),
-			Color(0.3, 1.0, 0.9, alpha * 0.5)
+			Color(color.r, color.g, color.b, alpha * 0.5)
 		)
 
+	if pierce:
+		draw_line(Vector2.ZERO, -direction * 20.0, Color(secondary.r, secondary.g, secondary.b, 0.7), 3.0)
+		draw_line(Vector2.ZERO, -direction * 32.0, Color(color.r, color.g, color.b, 0.3), 2.0)
+
 	draw_circle(
 		Vector2.ZERO,
-		10.0,
-		Color(0.2, 1.0, 0.9, 0.15)
+		10.0 + maxf(0.0, radius - 5.0),
+		Color(color.r, color.g, color.b, 0.15)
 	)
 
 	draw_circle(
 		Vector2.ZERO,
-		5.0,
-		ENERGY
+		radius,
+		color
 	)
 
 	draw_circle(
 		Vector2.ZERO,
-		2.5,
-		Color.WHITE
+		maxf(1.5, radius * 0.5),
+		secondary
 	)
 
 	draw_arc(
 		Vector2.ZERO,
-		7.0,
+		radius + 2.0,
 		elapsed * 8.0,
 		elapsed * 8.0 + 3.5,
 		12,
-		ENERGY,
+		color,
 		1.0
 	)
 

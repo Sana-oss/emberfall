@@ -235,8 +235,11 @@ func attack() -> void:
 		))
 
 		if fired:
-			attack_timer = 0.30
-			attack_cooldown = 0.30
+			var pulse_cd := float(companion.get("last_pulse_cooldown"))
+			if pulse_cd <= 0.0:
+				pulse_cd = 0.30
+			attack_timer = pulse_cd
+			attack_cooldown = pulse_cd
 
 		return
 
@@ -244,7 +247,7 @@ func attack() -> void:
 	attack_cooldown = float(data.get("cooldown", 0.30))
 	attack_timer = attack_cooldown
 
-	AudioFX.sfx(get_tree(), "swing", float(data.get("swing_pitch", 1.0)), 0.08)
+	AudioFX.sfx(get_tree(), str(data.get("swing_sfx", "swing")), float(data.get("swing_pitch", 1.0)), 0.08)
 	attack_requested.emit(facing_direction)
 
 	queue_redraw()

@@ -21,7 +21,7 @@ CONTROLS
 W A S D / Arrow Keys : Move (or navigate inventory slots)
 Shift                : Run
 Space                : Attack (Kai: equipped weapon / Luma: Energy Pulse)
-X                    : Swap equipped weapon (cycles owned weapons; also works in Inventory)
+X                    : Swap equipped weapon (Kai) / Energy Pulse module (Luma) — cycles owned gear; also works in Inventory
 Q                    : Kai Dodge Roll / Luma Energy Shield
 Tab                  : Switch between Kai and Luma (once unlocked in Chapter 2)
 E                    : Talk to NPCs (Mira, Otis, Bruno) / Repair Pump Station
@@ -109,15 +109,30 @@ Weapons & Arsenal (Scripts/Combat/WeaponDatabase.gd)
 - Each weapon has its own swing arc/thrust/projectile drawing, sound pitch, hit-stop, camera shake and
   knockback; melee weapons keep gentle aim-assist toward the nearest enemy in front.
 - Acquisition: Mira's Workshop has a Weapon Bench [R] (UP/DOWN select, ENTER/R forge, ESC close) listing
-  recipes, stat summaries, costs and OWNED status; Vesper's Night Market Tinker stall sells the Gear Boomerang.
+  recipes, stat summaries, costs and OWNED status; Vesper's Night Market Tinker stalls sell the Gear
+  Boomerang and Luma's Prism Beam.
 - Legacy saves without the weapon collection are migrated from their saved weapon name automatically.
+- Dedicated procedural SFX per weapon type: spark_zap, lance_thrust, maul_slam (+ impact boom),
+  boomerang_throw; wrenches use the classic swing sound with pitch variation.
+
+Luma Energy Pulse Modules (Scripts/Combat/LumaModuleDatabase.gd)
+- Luma's Space attack uses an equipped module; press X while playing as Luma (or X in the Inventory) to
+  cycle owned modules. The HUD top-right badge and Inventory stats/swap hint switch to module info
+  while Luma is active. Owned modules and the equipped module persist in saves.
+  - Energy Pulse (default): 2 DMG, 0.30s cooldown, 190 range, 12 energy — balanced bolt
+  - Tri-Bolt Prism (Mira's Weapon Bench: 5 Scrap + 2 Crystal + 45g): fires 3 bolts in a 0.20 rad fan,
+    1 DMG each, 0.40s cooldown, 165 range, 14 energy — crowd control; forging auto-equips for Luma
+  - Prism Beam (Vesper Tinker stall: 1 Battery + 2 Energy Crystal + 50g): 3 DMG piercing beam (hits every
+    enemy in its line once), 0.55s cooldown, 250 range, 18 energy — long-range line clear
+- Each module has its own projectile colour/radius, trail, cast sound (energy_pulse, luma_tri, luma_beam)
+  and Explosion tint; module levels still add +1 damage per two player levels.
 
 24-Slot Expanded Inventory (Scripts/UI/InventoryUI.gd)
-- Dynamic display of all items, icons, counts, descriptions, coins, level, weapon stats, swap hint, and XP
+- Dynamic display of all items, icons, counts, descriptions, coins, level, weapon/module stats, swap hint, and XP
 
 Audio Pass (Scripts/Systems/AudioManager.gd + Tools/generate_audio.py)
 - 9 procedurally generated chiptune music loops (22.05 kHz mono WAV): title, mossbrook, interior, lab, vesper, wilds, boss_guardian, boss_chronos, victory
-- 51 procedurally generated SFX: UI, dialogue, doors/chests, crafting/shops, combat, Luma abilities, bosses, drones, slimes, fishing, train, save/load, level-up
+- 57 procedurally generated SFX: UI, dialogue, doors/chests, crafting/shops, combat, per-weapon SFX (spark_zap, lance_thrust, maul_slam, boomerang_throw), Luma abilities (energy_pulse, luma_tri, luma_beam), bosses, drones, slimes, fishing, train, save/load, level-up
 - Context-aware music switching by area/boss/screen, with paused-screen ducking and pooled SFX voices
 - All assets regenerate deterministically from Tools/generate_audio.py (pure Python standard library)
 

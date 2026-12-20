@@ -833,6 +833,58 @@ def sfx_energy_pulse():
     return t.finish()
 
 
+def sfx_spark_zap():
+    t = Track(0.22)
+    t.add(0.0, noise(0.1, vol=0.18, decay=26.0, seed=131, lp=0.15))
+    t.add(0.0, tone(1480, 0.1, "square", duty=0.125, vol=0.14, decay=16.0, freq_end=420, vibrato=0.08, vib_hz=55.0))
+    t.add(0.04, tone(988, 0.12, "saw", vol=0.1, decay=18.0, freq_end=360))
+    t.add(0.09, tone(1760, 0.1, "tri", vol=0.1, decay=20.0, freq_end=660))
+    return t.finish()
+
+
+def sfx_lance_thrust():
+    t = Track(0.3)
+    t.add(0.0, noise(0.22, vol=0.22, decay=12.0, seed=137, lp=0.6))
+    t.add(0.0, tone(520, 0.22, "tri", vol=0.16, decay=10.0, freq_end=1560))
+    t.add(0.02, tone(1040, 0.18, "square", duty=0.125, vol=0.07, decay=14.0, freq_end=2080))
+    return t.finish()
+
+
+def sfx_maul_slam():
+    t = Track(0.55)
+    t.add(0.0, noise(0.34, vol=0.3, decay=10.0, seed=139, lp=0.25))
+    t.add(0.0, tone(120, 0.5, "tri", vol=0.32, decay=5.0, freq_end=38))
+    t.add(0.0, tone(180, 0.42, "saw", vol=0.16, decay=7.0, freq_end=52))
+    t.add(0.03, tone(240, 0.32, "square", duty=0.5, vol=0.1, decay=9.0, freq_end=70))
+    t.add(0.06, tone(880, 0.24, "tri", vol=0.05, decay=12.0, freq_end=440))
+    return t.finish()
+
+
+def sfx_boomerang_throw():
+    t = Track(0.42)
+    t.add(0.0, tone(420, 0.42, "tri", vol=0.16, decay=4.5, freq_end=720, vibrato=0.07, vib_hz=16.0))
+    t.add(0.0, noise(0.24, vol=0.12, decay=11.0, seed=149, lp=0.45))
+    t.add(0.06, tone(840, 0.32, "sine", vol=0.09, decay=6.0, freq_end=1180, vibrato=0.05, vib_hz=18.0))
+    return t.finish()
+
+
+def sfx_luma_beam():
+    t = Track(0.5)
+    t.add(0.0, tone(1568, 0.44, "saw", vol=0.1, decay=4.0, freq_end=784, vibrato=0.03, vib_hz=30.0))
+    t.add(0.0, tone(784, 0.46, "tri", vol=0.2, decay=3.5, freq_end=392))
+    t.add(0.0, tone(2093, 0.34, "sine", vol=0.08, decay=6.0, freq_end=1046.5))
+    t.add(0.0, noise(0.14, vol=0.1, decay=20.0, seed=151, lp=0.7))
+    return t.finish()
+
+
+def sfx_luma_tri():
+    t = Track(0.3)
+    for i, f in enumerate((784.0, 988.0, 1318.5)):
+        t.add(i * 0.035, tone(f, 0.2, "square", duty=0.25, vol=0.11, decay=8.0, freq_end=f * 1.35))
+        t.add(i * 0.035, tone(f / 2, 0.22, "tri", vol=0.12, decay=7.0))
+    return t.finish()
+
+
 def sfx_pulse_explode():
     t = Track(0.32)
     t.add(0.0, noise(0.2, vol=0.24, decay=18.0, seed=89, lp=0.5))
@@ -1078,6 +1130,9 @@ def main():
         "device_activate": sfx_device_activate, "switch_flip": sfx_switch_flip,
         "swing": sfx_swing, "hit": sfx_hit, "enemy_die": sfx_enemy_die,
         "energy_pulse": sfx_energy_pulse, "pulse_explode": sfx_pulse_explode,
+        "spark_zap": sfx_spark_zap, "lance_thrust": sfx_lance_thrust,
+        "maul_slam": sfx_maul_slam, "boomerang_throw": sfx_boomerang_throw,
+        "luma_beam": sfx_luma_beam, "luma_tri": sfx_luma_tri,
         "shield": sfx_shield, "dodge": sfx_dodge, "switch": sfx_switch,
         "hurt": sfx_hurt, "death": sfx_death, "respawn": sfx_respawn,
         "heal": sfx_heal, "potion": sfx_potion, "pickup": sfx_pickup,

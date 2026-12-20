@@ -7,6 +7,7 @@ const ROWS := 4
 const SLOTS := COLUMNS * ROWS
 const AudioFX = preload("res://Scripts/Systems/AudioManager.gd")
 const WeaponDB = preload("res://Scripts/Combat/WeaponDatabase.gd")
+const LumaDB = preload("res://Scripts/Combat/LumaModuleDatabase.gd")
 
 const PANEL := Color("#29283B")
 const INNER := Color("#35364B")
@@ -149,7 +150,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		KEY_X:
 			if combat_manager != null:
-				combat_manager.call("cycle_weapon")
+				var inv_player = combat_manager.get("player")
+				var comp = null
+				if is_instance_valid(inv_player) and inv_player.has_method("get_companion_system"):
+					comp = inv_player.call("get_companion_system")
+				if comp != null and bool(comp.call("is_luma")):
+					comp.call("cycle_module")
+				else:
+					combat_manager.call("cycle_weapon")
 
 		_:
 			return
@@ -345,16 +353,46 @@ func _draw() -> void:
 		combat_manager.get("experience_required")
 	)
 
-	var weapon_id := str(combat_manager.get("equipped_weapon"))
-	if not WeaponDB.has_weapon(weapon_id):
-		weapon_id = WeaponDB.id_from_name(str(combat_manager.get("weapon_name")))
+	var inv_player = combat_manager.get("player")
+	var comp = null
+	if is_instance_valid(inv_player) and inv_player.has_method("get_companion_system"):
+		comp = inv_player.call("get_companion_system")
+	var using_luma := comp != null and bool(comp.call("is_luma"))
+	var gear_name := ""
+	var gear_summary := ""
+	var swap_hint := "X: Swap Weapon"
+	if using_luma:
+		var module_id := str(comp.get("equipped_module"))
+		gear_name = LumaDB.display_name(module_id)
+		gear_summary = LumaDB.summary(module_id)
+		var mods: Array = comp.get("owned_modules")
+		if mods.size() > 1:
+			var mi := mods.find(module_id)
+			if mi < 0:
+				mi = 0
+			swap_hint = "X: Swap to %s" % LumaDB.display_name(str(mods[(mi + 1) % mods.size()]))
+		else:
+			swap_hint = "X: Swap Module"
+	else:
+		var weapon_id := str(combat_manager.get("equipped_weapon"))
+		if not WeaponDB.has_weapon(weapon_id):
+			weapon_id = WeaponDB.id_from_name(str(combat_manager.get("weapon_name")))
+		gear_name = WeaponDB.display_name(weapon_id)
+		gear_summary = WeaponDB.summary(weapon_id)
+		var owned_ids: Array = combat_manager.get("owned_weapons")
+		if owned_ids.size() > 1:
+			var idx := owned_ids.find(weapon_id)
+			if idx < 0:
+				idx = 0
+			var next_id := str(owned_ids[(idx + 1) % owned_ids.size()])
+			swap_hint = "X: Swap to %s" % WeaponDB.display_name(next_id)
 
 	text(
 		Vector2(60, 233),
 		"LV %d   %s   %s   XP %d/%d" % [
 			level,
-			WeaponDB.display_name(weapon_id),
-			WeaponDB.summary(weapon_id),
+			gear_name,
+			gear_summary,
 			experience,
 			required
 		],
@@ -362,15 +400,6 @@ func _draw() -> void:
 		ENERGY,
 		364
 	)
-
-	var owned_ids: Array = combat_manager.get("owned_weapons")
-	var swap_hint := "X: Swap Weapon"
-	if owned_ids.size() > 1:
-		var idx := owned_ids.find(weapon_id)
-		if idx < 0:
-			idx = 0
-		var next_id := str(owned_ids[(idx + 1) % owned_ids.size()])
-		swap_hint = "X: Swap to %s" % WeaponDB.display_name(next_id)
 
 	text(
 		Vector2(60, 248),

@@ -1,0 +1,136 @@
+extends SceneTree
+
+
+func _initialize() -> void:
+	call_deferred("validate")
+
+
+func validate() -> void:
+	var packed = load("res://Scenes/World/MossbrookPlayable.tscn")
+	if packed == null:
+		push_error("Playable scene missing.")
+		quit(1)
+		return
+
+	var world = packed.instantiate()
+
+	var required := [
+		"Grass",
+		"Roads",
+		"River",
+		"WoodenBridge",
+		"Objects",
+		"Objects/Player",
+		"Objects/Player/Camera2D",
+		"Objects/PumpStation",
+		"DayNightCycle",
+		"LightingManager",
+		"CombatManager",
+		"InteriorSystem",
+		"CompanionSystem",
+		"ChapterTwo",
+		"ChapterThree",
+		"HUD/Interface",
+		"HUD/Inventory",
+		"HUD/CompanionHUD",
+		"VillageRPG",
+		"GameDirector",
+		"AudioManager"
+	]
+
+	var errors := 0
+	for path in required:
+		if not world.has_node(path):
+			push_error("Missing node: " + path)
+			errors += 1
+		else:
+			print("[OK] ", path)
+
+	if errors > 0:
+		world.free()
+		quit(1)
+		return
+
+	var director = world.get_node("GameDirector")
+	for property in ["player", "objects", "combat_manager", "village_rpg", "pump_station", "day_night"]:
+		if director.get(property) == null:
+			push_error("Missing director reference: " + property)
+			errors += 1
+
+	var combat = world.get_node("CombatManager")
+	if combat.player == null or combat.objects == null:
+		push_error("Combat references not connected.")
+		errors += 1
+
+	var interior = world.get_node("InteriorSystem")
+	if interior.player == null or interior.combat_manager == null or interior.day_night == null:
+		push_error("InteriorSystem references not connected.")
+		errors += 1
+
+	var companion = world.get_node("CompanionSystem")
+	if companion.player == null or companion.objects == null or companion.combat_manager == null:
+		push_error("CompanionSystem references not connected.")
+		errors += 1
+
+	var ch2 = world.get_node("ChapterTwo")
+	if ch2.player == null or ch2.objects == null or ch2.companion_system == null or ch2.combat_manager == null or ch2.game_director == null:
+		push_error("ChapterTwo references not connected.")
+		errors += 1
+
+	var ch3 = world.get_node("ChapterThree")
+	if ch3.player == null or ch3.objects == null or ch3.companion_system == null or ch3.combat_manager == null or ch3.day_night == null or ch3.chapter_two == null:
+		push_error("ChapterThree references not connected.")
+		errors += 1
+
+	var comp_hud = world.get_node("HUD/CompanionHUD")
+	if comp_hud.player == null or comp_hud.companion_system == null:
+		push_error("CompanionHUD references not connected.")
+		errors += 1
+
+	var audio = world.get_node("AudioManager")
+	if audio.game_director == null or audio.chapter_two == null or audio.chapter_three == null or audio.interior_system == null:
+		push_error("AudioManager references not connected.")
+		errors += 1
+
+	var music_tracks := ["title", "mossbrook", "interior", "lab", "vesper", "boss_guardian", "boss_chronos", "victory"]
+	for track in music_tracks:
+		if not bool(audio.call("has_music", track)):
+			push_error("Missing music track: " + track)
+			errors += 1
+
+	var sfx_names := [
+		"ui_move", "ui_confirm", "ui_cancel", "ui_open", "ui_close",
+		"dialogue_blip", "message", "quest_update", "journal_open",
+		"door_open", "door_close", "chest_open", "craft", "recycle", "purchase",
+		"sleep", "save", "load", "terminal", "pump_repair", "device_activate",
+		"switch_flip", "swing", "hit", "enemy_die", "energy_pulse", "pulse_explode",
+		"shield", "dodge", "switch", "hurt", "death", "respawn", "heal", "potion",
+		"pickup", "coin", "item_gain", "level_up", "slime_hop", "boss_roar",
+		"boss_hit", "boss_defeat", "gear_volley", "drone_alert", "drone_shot",
+		"fishing_cast", "fishing_catch", "fish_escape", "train_whistle",
+		"chapter_complete",
+	]
+	for sfx_name in sfx_names:
+		if not bool(audio.call("has_sfx", sfx_name)):
+			push_error("Missing SFX asset: " + sfx_name)
+			errors += 1
+	print("AUDIO: %d music tracks, %d SFX assets" % [music_tracks.size(), sfx_names.size()])
+
+	var sprite = world.get_node("Objects/Player/AnimatedSprite2D")
+	if sprite.sprite_frames == null:
+		push_error("Missing player animation resource.")
+		errors += 1
+
+	var ground = world.get_node("Grass")
+	print("GROUND CELLS: ", ground.get_used_cells().size())
+	print("WORLD OBJECTS: ", world.get_node("Objects").get_child_count())
+
+	world.free()
+
+	if errors > 0:
+		quit(1)
+		return
+
+	print("STRUCTURAL VALIDATION PASSED")
+	quit(0)
+

@@ -1,0 +1,11 @@
+# Godot import cache (recreated by `godot --headless --path . --import`)
+.godot/
+
+# Generated rebuild log (Tools/RebuildEmberfall.ps1)
+BuildLog.txt
+
+# Local export artifacts (Tools/BuildWindows.ps1)
+Builds/
+
+# Transient smoke-test configs
+_tmp_*.cfg

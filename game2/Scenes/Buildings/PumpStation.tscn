@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Buildings/PumpStation.gd" id="1_bn7j3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_np8tc"]
+size = Vector2(144, 56)
+
+[node name="PumpStation" type="StaticBody2D" unique_id=103457528]
+script = ExtResource("1_bn7j3")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1821827114]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_np8tc")

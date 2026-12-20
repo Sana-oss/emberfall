@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Player/Player.gd" id="1_ft8w5"]
+[ext_resource type="SpriteFrames" path="res://Resources/KaiAnimations.tres" id="2_h54ih"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ude3g"]
+size = Vector2(12, 8)
+
+[node name="Player" type="CharacterBody2D" unique_id=663567743]
+script = ExtResource("1_ft8w5")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1450624638]
+texture_filter = 1
+position = Vector2(0, -16)
+sprite_frames = ExtResource("2_h54ih")
+animation = &"idle_down"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=808814409]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_ude3g")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=359309987]
+limit_left = 0
+limit_top = 0
+limit_right = 1600
+limit_bottom = 1200
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0

@@ -283,6 +283,9 @@ func enter_city() -> void:
 	inside_city = true
 	visited_city = true
 	AudioFX.sfx(get_tree(), "train_whistle")
+	var director := get_parent().get_node_or_null("GameDirector")
+	if director != null and director.has_method("clear_message"):
+		director.call("clear_message")
 
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	if cam != null:

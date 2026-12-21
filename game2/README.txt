@@ -180,7 +180,7 @@ with X, unlocks Luma, TAB-switches, swaps modules with X, fires a Tri-Bolt volle
 toggles pause with P, then exercises the Chapter 3 guide rails at the Mossbrook Express platform
 (locked prompt and R refusal without the Archive Key, unlock prompt and R boarding after granting
 it), rides to Vesper City, and presses R on the return mat to ride back. --fixed-fps 60 keeps
-movement and fades deterministic. SmokeTest.gd runs 226 assertions (including the Chapter 2
+movement and fades deterministic. SmokeTest.gd runs 228 assertions (including the Chapter 2
 elevator/lab-exit and Chapter 3 platform/return-mat prompt radii and messages).
 
 The rebuild script runs Python (python or py) for STEP 2 to regenerate Audio/Music and Audio/SFX.

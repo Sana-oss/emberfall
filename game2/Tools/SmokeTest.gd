@@ -340,8 +340,11 @@ func run_tests() -> void:
 	combat.call("equip_weapon", "railbreaker_wrench")
 
 	# 4. Chapter 2 lab entry + Luma unlock + character switching + EnergyPulse
+	director.set("message", "Explore Mossbrook!")
+	director.set("message_timer", 4.0)
 	ch2.call("enter_laboratory")
 	check(bool(ch2.get("inside_lab")), "Entered Underground Station 07 lab")
+	check(str(director.get("message")) == "" and float(director.get("message_timer")) <= 0.0, "Entering the lab clears the world hint message")
 	check(bool(player.get_meta("inside_lab", false)), "Player inside_lab metadata set")
 	if audio != null:
 		audio.call("refresh_music")
@@ -419,8 +422,11 @@ func run_tests() -> void:
 	player.global_position = Vector2(732, 870)
 	check(str(ch3.call("current_prompt")) == "[R] Board Train to Vesper City", "Unlocked platform shows board train prompt")
 
+	director.set("message", "Explore Mossbrook!")
+	director.set("message_timer", 4.0)
 	ch3.call("enter_city")
 	check(bool(ch3.get("inside_city")), "Entered Vesper City")
+	check(str(director.get("message")) == "" and float(director.get("message_timer")) <= 0.0, "Entering Vesper City clears the world hint message")
 	check(bool(player.get_meta("inside_city", false)), "Player inside_city metadata set")
 	check(str(ch3.call("get_district_name")) == "GRAND RAILWAY STATION", "Starts in Grand Railway Station")
 	if audio != null:

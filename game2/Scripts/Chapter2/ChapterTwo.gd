@@ -610,6 +610,8 @@ func enter_laboratory() -> void:
 	inside_lab = true
 	chapter_started = true
 	AudioFX.sfx(get_tree(), "door_open")
+	if game_director != null and game_director.has_method("clear_message"):
+		game_director.call("clear_message")
 
 	var camera := player.get_node_or_null(
 		"Camera2D"

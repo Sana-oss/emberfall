@@ -372,6 +372,13 @@ func show_message(text: String) -> void:
 		AudioFX.sfx(get_tree(), "message")
 
 
+func clear_message() -> void:
+	# Used when entering an interior/lab/city so an old world hint cannot
+	# linger underneath the location's own message UI.
+	message = ""
+	message_timer = 0.0
+
+
 func interact_terminal() -> void:
 	if chapter_complete:
 		AudioFX.sfx(get_tree(), "terminal")

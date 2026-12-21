@@ -76,6 +76,10 @@ Chapter 2 — Underground Station 07 & Luma
 - Off-map Underground Laboratory with reusable IndustrialDevice puzzles (Generator, Energy Relays, Pressure Switch, Steel Door, Secret Panel, Breakable Crate, Treasure)
 - Ranged Security Drone MK-02 enemies
 - Archive Key reward and full save/load persistence across Village, Interiors, and Station 07
+- Station 07 guide rails: a bobbing beacon/sign marks the elevator, and an on-screen [R] prompt
+  (shared 64px interaction radius) reads "Enter Station 07 Elevator" or "Elevator Locked — Restore
+  Railway Power" until the Guardian is beaten and the terminal is powered; a pulsing "EXIT [R]" pad
+  inside the lab shows "[R] Exit to Mossbrook"
 
 Chapter 3 — Vesper City ("The City That Never Sleeps")
 - Express Train platform at Mossbrook (left of Railway Terminal, [R]) — unlocks with the Archive Key
@@ -86,6 +90,10 @@ Chapter 3 — Vesper City ("The City That Never Sleeps")
 - Factory Core repairs summon the Chronos MK-III boss; defeating it powers the Clock Tower relay for Luma to complete Chapter 3
 - NPCs: Conductor Vex, Sable, Nora, Archivist Orin
 - Full save/load persistence and safe respawn/exit back to Mossbrook
+- Vesper Express guide rails: the Mossbrook platform has a "VESPER EXPRESS" sign, canopy, beacon, bobbing
+  arrow and ground chevrons, with a 52px [R] prompt reading "Board Train to Vesper City" or "Locked —
+  Recover Archive Key in Station 07" plus a hint panel explaining the requirement; inside Vesper City the
+  return mat is marked "RETURN TRAIN" with animated chevrons and a "Return to Mossbrook Village" prompt
 
 Weapons & Arsenal (Scripts/Combat/WeaponDatabase.gd)
 - Owned weapon collection: every weapon you earn or forge is kept; press X (or X in the Inventory) to
@@ -168,8 +176,12 @@ It boots to the title screen, presses ENTER to start, walks with WASD/Shift, kil
 and a Whisperwood slime with SPACE, walks through the east gate into Whisperwood Wilds and back
 (verifying area state, camera limits and music switching), enters Mira's workshop with R, drives the
 Weapon Bench menu with arrow/ENTER/ESC keys to forge Tri-Bolt Prism and Spark Baton, swaps weapons
-with X, unlocks Luma, TAB-switches, swaps modules with X, fires a Tri-Bolt volley with SPACE, and
-toggles pause with P. --fixed-fps 60 keeps movement and fades deterministic.
+with X, unlocks Luma, TAB-switches, swaps modules with X, fires a Tri-Bolt volley with SPACE,
+toggles pause with P, then exercises the Chapter 3 guide rails at the Mossbrook Express platform
+(locked prompt and R refusal without the Archive Key, unlock prompt and R boarding after granting
+it), rides to Vesper City, and presses R on the return mat to ride back. --fixed-fps 60 keeps
+movement and fades deterministic. SmokeTest.gd runs 226 assertions (including the Chapter 2
+elevator/lab-exit and Chapter 3 platform/return-mat prompt radii and messages).
 
 The rebuild script runs Python (python or py) for STEP 2 to regenerate Audio/Music and Audio/SFX.
 To regenerate audio only:

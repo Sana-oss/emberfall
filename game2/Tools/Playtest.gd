@@ -5,7 +5,8 @@ extends SceneTree
 ## actions) to verify the core loop: title -> start -> move -> fight -> walk into
 ## Whisperwood Wilds -> return -> enter Mira's workshop -> Weapon Bench menu ->
 ## forge weapons/modules -> X weapon swap -> Luma Tab switch, X module swap and
-## Tri-Bolt volley -> pause/resume.
+## Tri-Bolt volley -> pause/resume -> Mossbrook platform guide prompt, locked R
+## refusal, Archive Key unlock, Vesper City entry and return mat exit.
 ##
 ## Run with a fixed 60 fps timestep so movement and fades are deterministic:
 ##   godot --headless --fixed-fps 60 --path "E:\Pixel art\game2" --script "res://Tools/Playtest.gd"
@@ -17,6 +18,7 @@ var director
 var interior
 var companion
 var wilds
+var ch3
 var audio
 var errors := 0
 var checks := 0
@@ -105,6 +107,7 @@ func run() -> void:
 	interior = world.get_node("InteriorSystem")
 	companion = world.get_node("CompanionSystem")
 	wilds = world.get_node("WhisperwoodWilds")
+	ch3 = world.get_node("ChapterThree")
 	audio = get_first_node_in_group("audio_manager")
 
 	# 1. Title -> Start with Enter
@@ -258,6 +261,31 @@ func run() -> void:
 	check(int(director.get("screen")) == 2 and paused, "P pauses the game")
 	await tap(KEY_P)
 	check(int(director.get("screen")) == 1 and not paused, "P resumes the game")
+
+	# 10. Chapter 3 guide rails: locked Express platform, unlock with Archive Key, return mat
+	player.global_position = Vector2(732, 830)
+	player.velocity = Vector2.ZERO
+	await wait(3)
+	check(bool(ch3.call("is_near_platform")), "Standing 48px below the booth is inside the platform prompt radius")
+	check(str(ch3.call("current_prompt")) == "[R] Locked — Recover Archive Key in Station 07", "Mossbrook platform shows locked guide prompt")
+	await tap(KEY_R)
+	check(not bool(ch3.get("inside_city")), "R at the locked Express platform does not board the train")
+	check(str(ch3.get("message")) == "Express train locked! Recover the Archive Key from Station 07 first.", "Locked Express platform explains the Archive Key requirement")
+	combat.call("add_item", "Archive Key", 1)
+	await wait(2)
+	check(str(ch3.call("current_prompt")) == "[R] Board Train to Vesper City", "Archive Key switches the platform prompt to board train")
+	await tap(KEY_R)
+	check(bool(ch3.get("inside_city")), "R at the unlocked Express platform enters Vesper City")
+	check(bool(player.get_meta("inside_city", false)), "inside_city meta set after boarding")
+	player.global_position = ChapterThree.CITY_ORIGIN + Vector2(640, 830)
+	player.velocity = Vector2.ZERO
+	await wait(3)
+	check(bool(ch3.call("is_near_return_train")), "Standing on return mat edge is inside the 52px return prompt radius")
+	check(str(ch3.call("current_prompt")) == "[R] Return to Mossbrook Village", "Vesper return train shows return prompt")
+	await tap(KEY_R)
+	check(not bool(ch3.get("inside_city")), "R on the return mat exits Vesper City")
+	check(str(ch3.get("message")) == "Arrived back at Mossbrook Village.", "Return mat arrives back in Mossbrook")
+	check(str(ch3.call("current_prompt")) == "[R] Board Train to Vesper City", "Back in Mossbrook the unlocked platform prompt is visible")
 
 	await wait(4)
 	print("PLAYTEST CHECKS: %d, ERRORS: %d" % [checks, errors])

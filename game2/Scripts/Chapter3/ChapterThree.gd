@@ -24,6 +24,8 @@ const PLATFORM_POSITION := Vector2(732, 846)
 
 # Local interactive positions inside Vesper City
 const RETURN_TRAIN_POS := Vector2(640, 880)
+const PLATFORM_PROMPT_RADIUS := 52.0
+const RETURN_TRAIN_RADIUS := 52.0
 const FISHING_POND_POS := Vector2(320, 108)
 const REST_BENCH_POS := Vector2(990, 690)
 
@@ -80,6 +82,7 @@ const OUTLINE := Color("#29283B")
 const BRASS := Color("#C99242")
 const GOLD := Color("#FFD881")
 const ENERGY := Color("#65E8D6")
+const LOCKED := Color("#A94E3D")
 
 
 func _ready() -> void:
@@ -211,11 +214,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if not inside_city:
-		if event.keycode == KEY_R and player.global_position.distance_to(PLATFORM_POSITION) <= 40.0:
+		if event.keycode == KEY_R and player.global_position.distance_to(PLATFORM_POSITION) <= PLATFORM_PROMPT_RADIUS:
 			get_viewport().set_input_as_handled()
 			if not is_train_unlocked():
 				AudioFX.sfx(get_tree(), "ui_cancel")
-				show_message("Express train locked. Recover the Archive Key from Station 07 first!")
+				show_message("Express train locked! Recover the Archive Key from Station 07 first.")
 				return
 			enter_city()
 		return
@@ -234,7 +237,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var local_pos := player.global_position - CITY_ORIGIN
 
 	# Return train
-	if local_pos.distance_to(RETURN_TRAIN_POS) <= 48.0:
+	if local_pos.distance_to(RETURN_TRAIN_POS) <= RETURN_TRAIN_RADIUS:
 		get_viewport().set_input_as_handled()
 		exit_city()
 		return
@@ -690,17 +693,82 @@ func rect(x: float, y: float, w: float, h: float, col: Color) -> void:
 	draw_rect(Rect2(CITY_ORIGIN + Vector2(x, y), Vector2(w, h)), col)
 
 
+func is_near_platform() -> bool:
+	if player == null:
+		return false
+	return player.global_position.distance_to(PLATFORM_POSITION) <= PLATFORM_PROMPT_RADIUS
+
+
+func is_near_return_train() -> bool:
+	if player == null:
+		return false
+	return (player.global_position - CITY_ORIGIN).distance_to(RETURN_TRAIN_POS) <= RETURN_TRAIN_RADIUS
+
+
 func _draw() -> void:
 	# 1. Mossbrook Express Boarding Platform (always visible outside in Mossbrook)
 	var px := PLATFORM_POSITION.x
 	var py := PLATFORM_POSITION.y
-	draw_rect(Rect2(px - 24, py - 30, 48, 34), OUTLINE)
-	draw_rect(Rect2(px - 21, py - 27, 42, 28), Color("#59493D"))
-	draw_rect(Rect2(px - 19, py - 25, 38, 12), Color("#C97B42"))
-	draw_rect(Rect2(px - 16, py - 22, 32, 6), Color("#1E2833"))
-	var sig_col := ENERGY if is_train_unlocked() else Color("#A94E3D")
-	draw_rect(Rect2(px - 12, py - 34, 24, 5), sig_col)
-	draw_string(font, Vector2(px - 22, py - 17), "VESPER", HORIZONTAL_ALIGNMENT_CENTER, 44, 7, GOLD)
+	var unlocked := is_train_unlocked()
+	var sig_col := ENERGY if unlocked else LOCKED
+	var pulse := 0.5 + 0.5 * sin(elapsed * 5.0)
+
+	# Ground glow + guide chevrons pointing to the boarding booth when unlocked.
+	draw_circle(
+		Vector2(px, py + 2),
+		40.0 + pulse * 6.0,
+		Color(sig_col.r, sig_col.g, sig_col.b, 0.07 + (0.07 * pulse if unlocked else 0.0))
+	)
+	if unlocked:
+		for i in range(4):
+			var gx := px - 96.0 + i * 16.0
+			var gy := py + 18.0
+			var chev := Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.35 + 0.45 * pulse)
+			draw_line(Vector2(gx, gy - 5.0), Vector2(gx + 6.0, gy), chev, 2.0)
+			draw_line(Vector2(gx + 6.0, gy), Vector2(gx, gy + 5.0), chev, 2.0)
+
+	# Canopy sign board: VESPER EXPRESS.
+	draw_rect(Rect2(px - 40, py - 64, 80, 16), OUTLINE)
+	draw_rect(Rect2(px - 38, py - 62, 76, 12), Color("#1B2230"))
+	draw_rect(Rect2(px - 38, py - 62, 76, 12), BRASS if unlocked else Color("#6B4A44"), false, 1.0)
+	draw_string(
+		font,
+		Vector2(px - 37, py - 53),
+		"VESPER EXPRESS",
+		HORIZONTAL_ALIGNMENT_CENTER,
+		74,
+		7,
+		GOLD if unlocked else Color("#C29A8E")
+	)
+
+	# Canopy posts.
+	draw_rect(Rect2(px - 34, py - 48, 3, 16), OUTLINE)
+	draw_rect(Rect2(px + 31, py - 48, 3, 16), OUTLINE)
+
+	# Boarding booth.
+	draw_rect(Rect2(px - 24, py - 32, 48, 36), OUTLINE)
+	draw_rect(Rect2(px - 21, py - 29, 42, 30), Color("#59493D"))
+	draw_rect(Rect2(px - 21, py - 29, 42, 8), Color("#C97B42"))
+	draw_rect(Rect2(px - 16, py - 20, 32, 9), Color("#1E2833"))
+	draw_rect(Rect2(px - 14, py - 18, 12, 2), Color("#466479"))
+	draw_string(font, Vector2(px - 21, py - 3), "VESPER", HORIZONTAL_ALIGNMENT_CENTER, 42, 7, GOLD)
+
+	# Signal bar + pulsing beacon above the canopy.
+	draw_rect(Rect2(px - 12, py - 40, 24, 5), sig_col)
+	draw_circle(
+		Vector2(px, py - 68),
+		9.0 + 4.0 * pulse,
+		Color(sig_col.r, sig_col.g, sig_col.b, 0.22 if unlocked else 0.10)
+	)
+	draw_circle(Vector2(px, py - 68), 3.0, sig_col)
+	if unlocked:
+		var bob := sin(elapsed * 4.0) * 1.5
+		var ay := py - 82.0 + bob
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(px, ay + 7.0),
+			Vector2(px - 6.0, ay),
+			Vector2(px + 6.0, ay)
+		]), Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.95))
 
 	if not inside_city:
 		return
@@ -764,10 +832,29 @@ func _draw() -> void:
 		rect(car_x + 4, 896, 176, 6, BRASS)
 		for wx in range(car_x + 16, car_x + 168, 32):
 			rect(wx, 908, 20, 14, GOLD)
-	# Return boarding mat
-	rect(608, 858, 64, 34, Color("#3F7054"))
-	rect(612, 862, 56, 26, Color("#5B9470"))
-	draw_string(font, CITY_ORIGIN + Vector2(614, 879), "R HOME", HORIZONTAL_ALIGNMENT_CENTER, 52, 8, GOLD)
+	# Return boarding mat with pulsing beacon, chevrons and signage.
+	var mat_pulse := 0.5 + 0.5 * sin(elapsed * 5.0)
+	draw_circle(
+		CITY_ORIGIN + Vector2(640, 872),
+		44.0 + mat_pulse * 5.0,
+		Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.07 + 0.05 * mat_pulse)
+	)
+	draw_rect(Rect2(CITY_ORIGIN + Vector2(600, 830), Vector2(80, 15)), OUTLINE)
+	draw_rect(Rect2(CITY_ORIGIN + Vector2(602, 832), Vector2(76, 11)), Color("#1B2230"))
+	draw_rect(Rect2(CITY_ORIGIN + Vector2(602, 832), Vector2(76, 11)), BRASS, false, 1.0)
+	draw_string(font, CITY_ORIGIN + Vector2(604, 840), "RETURN TRAIN", HORIZONTAL_ALIGNMENT_CENTER, 72, 7, ENERGY)
+	draw_circle(CITY_ORIGIN + Vector2(640, 827), 9.0 + 3.0 * mat_pulse, Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.18))
+	draw_circle(CITY_ORIGIN + Vector2(640, 827), 3.0, ENERGY)
+	rect(604, 854, 72, 40, OUTLINE)
+	rect(607, 857, 66, 34, Color("#3F7054"))
+	rect(611, 861, 58, 26, Color("#5B9470"))
+	for i in range(3):
+		var cx := 622.0 + i * 18.0
+		var cy := 862.0 + fmod(elapsed * 10.0 + i * 3.0, 6.0)
+		var chev_col := Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.55 + 0.35 * mat_pulse)
+		draw_line(CITY_ORIGIN + Vector2(cx, cy), CITY_ORIGIN + Vector2(cx - 4.0, cy + 4.0), chev_col, 1.5)
+		draw_line(CITY_ORIGIN + Vector2(cx, cy), CITY_ORIGIN + Vector2(cx + 4.0, cy + 4.0), chev_col, 1.5)
+	draw_string(font, CITY_ORIGIN + Vector2(611, 885), "R HOME", HORIZONTAL_ALIGNMENT_CENTER, 58, 8, GOLD)
 
 	# Central Plaza Fountain
 	var fc := CITY_ORIGIN + Vector2(640, 420)
@@ -859,6 +946,35 @@ func draw_city_npc(id: String, pos: Vector2) -> void:
 	draw_rect(Rect2(pos + Vector2(1, -24 - bob), Vector2(2, 2)), OUTLINE)
 
 
+func current_prompt() -> String:
+	if player == null or get_tree().paused:
+		return ""
+	if bool(player.get_meta("on_title_screen", false)) or bool(player.get("is_dead")):
+		return ""
+	if bool(player.get_meta("inside_building", false)) or bool(player.get_meta("inside_lab", false)):
+		return ""
+	if not inside_city:
+		if is_near_platform():
+			if is_train_unlocked():
+				return "[R] Board Train to Vesper City"
+			return "[R] Locked — Recover Archive Key in Station 07"
+		return ""
+	var lp := player.global_position - CITY_ORIGIN
+	if is_near_return_train():
+		return "[R] Return to Mossbrook Village"
+	if lp.distance_to(FISHING_POND_POS) <= 48.0:
+		return "[R] Fish in Canal Pond"
+	if lp.distance_to(REST_BENCH_POS) <= 40.0:
+		return "[R] Rest & Restore HP"
+	var stall := nearest_stall()
+	if not stall.is_empty():
+		return "[R] " + str(stall["label"])
+	var npc := nearest_npc()
+	if not npc.is_empty():
+		return "[E] Talk to " + npc.capitalize()
+	return ""
+
+
 func _draw_ui() -> void:
 	if not is_instance_valid(player) or get_tree().paused:
 		return
@@ -867,14 +983,31 @@ func _draw_ui() -> void:
 
 	# Show Mossbrook platform prompt when outside
 	if not inside_city:
-		if not bool(player.get_meta("inside_building", false)) and not bool(player.get_meta("inside_lab", false)):
-			if player.global_position.distance_to(PLATFORM_POSITION) <= 40.0:
-				draw_panel(92, 187, 296, 22)
-				var txt := "[R] Board Train to Vesper City" if is_train_unlocked() else "Train Locked — Need Archive Key"
-				ui.draw_string(font, Vector2(98, 201), txt, HORIZONTAL_ALIGNMENT_CENTER, 284, 9, GOLD)
+		var prompt := current_prompt()
+		if not prompt.is_empty():
+			draw_panel(76, 186, 328, 22)
+			var lit := is_train_unlocked()
+			ui.draw_string(
+				font,
+				Vector2(82, 200),
+				prompt,
+				HORIZONTAL_ALIGNMENT_CENTER,
+				316,
+				9,
+				GOLD if lit else Color("#E8927C")
+			)
 		if message_timer > 0.0 and not message.is_empty():
-			draw_panel(40, 218, 400, 26)
-			ui.draw_string(font, Vector2(48, 235), message, HORIZONTAL_ALIGNMENT_CENTER, 384, 9, Color("#FFF1CF"))
+			draw_panel(28, 214, 424, 44)
+			ui.draw_multiline_string(
+				font,
+				Vector2(40, 230),
+				message,
+				HORIZONTAL_ALIGNMENT_CENTER,
+				400,
+				9,
+				2,
+				Color("#FFF1CF")
+			)
 		return
 
 	# District name badge
@@ -890,23 +1023,7 @@ func _draw_ui() -> void:
 		ui.draw_rect(Rect2(140, 47, 200.0 * r, 6), Color("#F06E5E"))
 
 	# Contextual interaction prompt
-	var prompt := ""
-	var lp := player.global_position - CITY_ORIGIN
-	if lp.distance_to(RETURN_TRAIN_POS) <= 48.0:
-		prompt = "[R] Return to Mossbrook Village"
-	elif lp.distance_to(FISHING_POND_POS) <= 48.0:
-		prompt = "[R] Fish in Canal Pond"
-	elif lp.distance_to(REST_BENCH_POS) <= 40.0:
-		prompt = "[R] Rest & Restore HP"
-	else:
-		var stall := nearest_stall()
-		if not stall.is_empty():
-			prompt = "[R] " + str(stall["label"])
-		else:
-			var npc := nearest_npc()
-			if not npc.is_empty():
-				prompt = "[E] Talk to " + npc.capitalize()
-
+	var prompt := current_prompt()
 	if not prompt.is_empty():
 		draw_panel(76, 186, 328, 22)
 		ui.draw_string(font, Vector2(82, 200), prompt, HORIZONTAL_ALIGNMENT_CENTER, 316, 9, GOLD)

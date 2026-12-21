@@ -385,14 +385,39 @@ func run_tests() -> void:
 	var drone_exists := world.get_node_or_null("Objects/drone_0") != null
 	check(drone_exists, "Security drones spawned in hall")
 
+	# 5b. Chapter 2 guide rails: lab exit and Station 07 elevator prompts
+	player.global_position = Vector2(3276, 800)
+	check(bool(ch2.call("is_near_lab_exit")), "Lab exit prompt is active near the exit pad")
+	check(str(ch2.call("current_prompt_text")) == "[R] Exit to Mossbrook", "Lab exit shows [R] Exit to Mossbrook prompt")
+	player.global_position = Vector2(3600, 650)
+	check(not bool(ch2.call("is_near_lab_exit")) and str(ch2.call("current_prompt_text")) == "", "Lab exit prompt hides away from the exit pad")
+
 	# 6. Chapter 3 — Vesper City (locked before Archive Key, unlocked after)
 	ch2.call("exit_laboratory")
+	check(bool(ch2.call("elevator_unlocked")), "Station 07 elevator unlocked after Chapter 1")
+	check(bool(ch2.call("is_near_elevator")), "Exiting lab places player inside elevator prompt radius")
+	check(str(ch2.call("current_prompt_text")) == "[R] Enter Station 07 Elevator", "Elevator shows unlocked enter prompt")
+	player.global_position = Vector2(830, 846)
+	check(bool(ch2.call("is_near_elevator")), "Elevator prompt radius reaches 64px")
+	director.set("chapter_complete", false)
+	check(str(ch2.call("current_prompt_text")) == "[R] Elevator Locked — Restore Railway Power", "Elevator prompt explains locked state without railway power")
+	director.set("chapter_complete", true)
+	player.global_position = Vector2(790, 846)
+	check(not bool(ch2.call("is_near_elevator")) and str(ch2.call("current_prompt_text")) == "", "Elevator prompt hides outside the 64px radius")
+
 	check(not bool(ch3.call("is_train_unlocked")), "Vesper Express locked without Archive Key")
 	if audio != null:
 		audio.call("refresh_music")
 		check(str(audio.get("current_music")) == "mossbrook", "Mossbrook theme after exiting lab")
+	player.global_position = Vector2(732, 894)
+	check(bool(ch3.call("is_near_platform")), "Express platform prompt radius reaches 52px")
+	check(str(ch3.call("current_prompt")) == "[R] Locked — Recover Archive Key in Station 07", "Mossbrook platform shows locked guide prompt")
+	player.global_position = Vector2(732, 906)
+	check(not bool(ch3.call("is_near_platform")) and str(ch3.call("current_prompt")) == "", "Express platform prompt hides outside the 52px radius")
 	combat.call("add_item", "Archive Key", 1)
 	check(bool(ch3.call("is_train_unlocked")), "Vesper Express unlocked with Archive Key")
+	player.global_position = Vector2(732, 870)
+	check(str(ch3.call("current_prompt")) == "[R] Board Train to Vesper City", "Unlocked platform shows board train prompt")
 
 	ch3.call("enter_city")
 	check(bool(ch3.get("inside_city")), "Entered Vesper City")
@@ -402,6 +427,11 @@ func run_tests() -> void:
 		audio.call("refresh_music")
 		check(str(audio.get("current_music")) == "vesper", "Vesper City theme while in city")
 		check(has_cue(audio, "train_whistle"), "Entering Vesper City played train_whistle")
+	check(not bool(ch3.call("is_near_return_train")), "Return mat prompt hidden at Vesper station spawn")
+	player.global_position = ChapterThree.CITY_ORIGIN + Vector2(640, 830)
+	check(bool(ch3.call("is_near_return_train")), "Return mat prompt radius reaches 52px")
+	check(str(ch3.call("current_prompt")) == "[R] Return to Mossbrook Village", "Vesper return mat shows return prompt")
+	player.global_position = ChapterThree.CITY_ORIGIN + Vector2(640, 822)
 
 	# Night Market crafting & shopping
 	combat.call("add_coins", 30)
@@ -545,6 +575,7 @@ func run_tests() -> void:
 	if audio != null:
 		audio.call("refresh_music")
 		check(str(audio.get("current_music")) == "mossbrook", "Mossbrook theme after exiting Vesper City")
+	check(str(ch3.call("current_prompt")) == "[R] Board Train to Vesper City", "Exiting city places player at unlocked Express platform prompt")
 
 	# Mutate state then reload
 	companion.set("luma_unlocked", false)
@@ -571,6 +602,7 @@ func run_tests() -> void:
 	check(bool(combat.call("cycle_weapon")) and str(combat.get("weapon_name")) == "Rusty Wrench", "Weapon swap wraps around after load")
 	combat.call("equip_weapon", "chrono_wrench")
 	check(player.global_position.distance_to(Vector2(732, 868)) < 2.0, "Save/load placed city save outside Express Platform")
+	check(str(ch3.call("current_prompt")) == "[R] Board Train to Vesper City", "Loaded Mossbrook save shows unlocked Express prompt")
 	if audio != null:
 		check(has_cue(audio, "load"), "Loading played load cue")
 		audio.call("refresh_music")

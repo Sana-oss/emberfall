@@ -27,8 +27,17 @@ const LAB_ORIGIN := Vector2(3200, 400)
 const LAB_SIZE := Vector2(960, 480)
 
 const ELEVATOR_POSITION := Vector2(880, 846)
+const ELEVATOR_PROMPT_RADIUS := 64.0
+const LAB_EXIT_PROMPT_RADIUS := 60.0
 
 const LUMA_POSITION := Vector2(3620, 560)
+
+const OUTLINE := Color("#29283B")
+const BRASS := Color("#A47A52")
+const GOLD := Color("#FFD881")
+const ENERGY := Color("#65E8D6")
+const LOCKED := Color("#A94E3D")
+const PANEL_BG := Color(0.14, 0.13, 0.20, 0.94)
 
 var chapter_started := false
 var inside_lab := false
@@ -54,8 +63,10 @@ var message_timer := 0.0
 var current_message := ""
 
 var interface_layer: CanvasLayer
+var prompt_overlay: Control
 var message_label: Label
 var objective_label: Label
+var font: Font
 
 var waiting_luma: Node2D
 
@@ -63,6 +74,7 @@ var elapsed := 0.0
 
 
 func _ready() -> void:
+	font = ThemeDB.fallback_font
 	if player == null or objects == null:
 		push_error("ChapterTwo references are missing.")
 		return
@@ -95,6 +107,9 @@ func _process(delta: float) -> void:
 
 	objective_label.visible = inside_lab and not bool(player.get_meta("on_title_screen", false))
 
+	if prompt_overlay != null:
+		prompt_overlay.queue_redraw()
+
 	queue_redraw()
 
 
@@ -123,14 +138,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not inside_lab:
 		if player.global_position.distance_to(
 			ELEVATOR_POSITION
-		) <= 36.0:
+		) <= ELEVATOR_PROMPT_RADIUS:
 			get_viewport().set_input_as_handled()
 
 			var ch1_done := game_director != null and bool(game_director.get("chapter_complete"))
 			if not ch1_done:
 				AudioFX.sfx(get_tree(), "ui_cancel")
 				show_message(
-					"The elevator has no power."
+					"The elevator has no power. Defeat Guardian MK-01, then restore railway power at the terminal [F]."
 				)
 				return
 
@@ -141,7 +156,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if player.global_position.distance_to(
 		exit_position
-	) <= 36.0:
+	) <= LAB_EXIT_PROMPT_RADIUS:
 		exit_laboratory()
 
 		get_viewport().set_input_as_handled()
@@ -546,7 +561,7 @@ func complete_chapter() -> void:
 	)
 
 	show_message(
-		"Archive recovered. The missing train travelled to Vesper City."
+		"Archive recovered! The missing train travelled to Vesper City. Exit via the platform [R] and board the Vesper Express."
 	)
 
 	laboratory_completed.emit()
@@ -556,7 +571,7 @@ func complete_chapter() -> void:
 
 func update_objective() -> void:
 	if chapter_completed:
-		current_objective = "Chapter 2 complete: Return to Mossbrook."
+		current_objective = "Chapter 2 complete: Exit via the platform, then board the Vesper Express."
 
 	elif not generator_repaired:
 		current_objective = "Repair the underground generator."
@@ -683,8 +698,66 @@ func exit_laboratory() -> void:
 		camera.reset_smoothing()
 
 	show_message(
-		"Mossbrook — Railway District"
+		"Mossbrook — Railway District. Board the Vesper Express at the Mossbrook platform!"
 	)
+
+
+func elevator_unlocked() -> bool:
+	return game_director != null and bool(game_director.get("chapter_complete"))
+
+
+func is_near_elevator() -> bool:
+	if player == null:
+		return false
+	return player.global_position.distance_to(ELEVATOR_POSITION) <= ELEVATOR_PROMPT_RADIUS
+
+
+func is_near_lab_exit() -> bool:
+	if player == null:
+		return false
+	return player.global_position.distance_to(LAB_ORIGIN + Vector2(76, 400)) <= LAB_EXIT_PROMPT_RADIUS
+
+
+func current_prompt_text() -> String:
+	if not _prompt_allowed():
+		return ""
+	if inside_lab:
+		return "[R] Exit to Mossbrook" if is_near_lab_exit() else ""
+	if is_near_elevator():
+		if elevator_unlocked():
+			return "[R] Enter Station 07 Elevator"
+		return "[R] Elevator Locked — Restore Railway Power"
+	return ""
+
+
+func _prompt_allowed() -> bool:
+	if player == null:
+		return false
+	if get_tree().paused:
+		return false
+	if player.get("is_dead") == true or bool(player.get_meta("on_title_screen", false)):
+		return false
+	if bool(player.get_meta("inside_building", false)) or bool(player.get_meta("inside_city", false)):
+		return false
+	return true
+
+
+func _draw_prompt() -> void:
+	if prompt_overlay == null:
+		return
+	if not _prompt_allowed():
+		return
+	var txt := current_prompt_text()
+	if txt.is_empty():
+		return
+	var lit := true if inside_lab else elevator_unlocked()
+	_draw_prompt_panel(txt, GOLD if lit else Color("#E8927C"))
+
+
+func _draw_prompt_panel(txt: String, color: Color) -> void:
+	prompt_overlay.draw_rect(Rect2(76, 180, 328, 22), PANEL_BG)
+	prompt_overlay.draw_rect(Rect2(76, 180, 328, 22), BRASS, false, 1.0)
+	prompt_overlay.draw_string(font, Vector2(82, 194), txt, HORIZONTAL_ALIGNMENT_CENTER, 316, 9, color)
 
 
 func create_interface() -> void:
@@ -692,6 +765,13 @@ func create_interface() -> void:
 	interface_layer.layer = 19
 
 	add_child(interface_layer)
+
+	prompt_overlay = Control.new()
+	prompt_overlay.name = "PromptOverlay"
+	interface_layer.add_child(prompt_overlay)
+	prompt_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	prompt_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt_overlay.draw.connect(_draw_prompt)
 
 	message_label = Label.new()
 
@@ -846,43 +926,77 @@ func restore_save_data(data: Dictionary) -> void:
 
 func _draw() -> void:
 	# Outside elevator.
-	draw_rect(
-		Rect2(
-			ELEVATOR_POSITION - Vector2(22, 28),
-			Vector2(44, 32)
-		),
-		Color("#29283B")
+	var ex := ELEVATOR_POSITION.x
+	var ey := ELEVATOR_POSITION.y
+	var unlocked := elevator_unlocked()
+	var elevator_color := ENERGY if unlocked else LOCKED
+	var pulse := 0.5 + 0.5 * sin(elapsed * 5.0)
+
+	# Landing pad under the doors.
+	draw_rect(Rect2(ex - 28, ey + 2, 56, 6), Color("#1F2733"))
+	draw_rect(Rect2(ex - 28, ey + 2, 56, 6), BRASS if unlocked else Color("#4A3B3A"), false, 1.0)
+
+	# Powered glow and pulse ring around the elevator.
+	if unlocked:
+		draw_circle(Vector2(ex, ey - 12), 34.0 + pulse * 5.0, Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.10 + 0.06 * pulse))
+		draw_arc(Vector2(ex, ey + 4), 26.0 + pulse * 6.0, PI, TAU, 20, Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.60 - 0.35 * pulse), 2.0)
+
+		# Ground guide chevrons leading from the Railway Terminal to the elevator.
+		for i in range(4):
+			var cx := 824.0 + i * 14.0
+			var cy := ey + 24.0
+			var chev := Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.45 + 0.40 * pulse)
+			draw_line(Vector2(cx, cy - 6.0), Vector2(cx + 6.0, cy), chev, 2.0)
+			draw_line(Vector2(cx + 6.0, cy), Vector2(cx, cy + 6.0), chev, 2.0)
+
+	# Elevator body.
+	draw_rect(Rect2(ex - 22, ey - 28, 44, 32), OUTLINE)
+	draw_rect(Rect2(ex - 19, ey - 25, 38, 26), Color("#466479"))
+
+	# Door recess + center seam (glows when powered).
+	draw_rect(Rect2(ex - 13, ey - 22, 26, 22), Color("#33495C"))
+	if unlocked:
+		var seam := Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.55 + 0.45 * pulse)
+		draw_rect(Rect2(ex - 2, ey - 22, 4, 22), seam)
+		# Little lift-direction chevrons beside the doors.
+		var arrow_col := Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.55 + 0.45 * pulse)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(ex - 8, ey - 13), Vector2(ex - 5, ey - 17), Vector2(ex - 2, ey - 13)
+		]), arrow_col)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(ex + 2, ey - 13), Vector2(ex + 5, ey - 17), Vector2(ex + 8, ey - 13)
+		]), arrow_col)
+	else:
+		draw_rect(Rect2(ex - 2, ey - 25, 4, 26), OUTLINE)
+
+	# Status strip above the body.
+	draw_rect(Rect2(ex - 10, ey - 32, 20, 4), elevator_color)
+
+	# "STATION 07" sign above the body.
+	draw_rect(Rect2(ex - 31, ey - 50, 62, 14), Color("#1B2230"))
+	draw_rect(Rect2(ex - 31, ey - 50, 62, 14), BRASS if unlocked else Color("#6B4A44"), false, 1.0)
+	draw_string(
+		ThemeDB.fallback_font,
+		Vector2(ex - 29, ey - 40),
+		"STATION 07",
+		HORIZONTAL_ALIGNMENT_CENTER,
+		58,
+		7,
+		GOLD if unlocked else Color("#C29A8E")
 	)
 
-	draw_rect(
-		Rect2(
-			ELEVATOR_POSITION - Vector2(19, 25),
-			Vector2(38, 26)
-		),
-		Color("#466479")
-	)
+	# Pulsing beacon on top of the sign.
+	var beacon_y := ey - 55.0
+	draw_circle(Vector2(ex, beacon_y), 10.0 + 4.0 * pulse, Color(elevator_color.r, elevator_color.g, elevator_color.b, 0.20 if unlocked else 0.12))
+	draw_circle(Vector2(ex, beacon_y), 3.0, elevator_color)
 
-	draw_rect(
-		Rect2(
-			ELEVATOR_POSITION - Vector2(2, 25),
-			Vector2(4, 26)
-		),
-		Color("#29283B")
-	)
-
-	var elevator_color := Color("#A94E3D")
-
-	if game_director != null:
-		if game_director.get("chapter_complete"):
-			elevator_color = Color("#65E8D6")
-
-	draw_rect(
-		Rect2(
-			ELEVATOR_POSITION - Vector2(10, 32),
-			Vector2(20, 4)
-		),
-		elevator_color
-	)
+	# Bobbing arrow over the sign once the elevator is powered.
+	if unlocked:
+		var bob := sin(elapsed * 4.0) * 1.5
+		var ay := ey - 70.0 + bob
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(ex, ay + 7.0), Vector2(ex - 6.0, ay), Vector2(ex + 6.0, ay)
+		]), Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.95))
 
 	if not inside_lab:
 		return
@@ -964,7 +1078,10 @@ func _draw() -> void:
 		3.0
 	)
 
-	# Exit platform.
+	# Exit platform (glowing beacon guides the player back to Mossbrook).
+	var exit_pulse := 0.5 + 0.5 * sin(elapsed * 5.0)
+	var exit_center := LAB_ORIGIN + Vector2(76, 398)
+	draw_circle(exit_center, 30.0 + exit_pulse * 5.0, Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.07 + 0.06 * exit_pulse))
 	draw_rect(
 		Rect2(
 			LAB_ORIGIN + Vector2(50, 382),
@@ -981,12 +1098,28 @@ func _draw() -> void:
 		Color("#53717A")
 	)
 
+	draw_rect(
+		Rect2(
+			LAB_ORIGIN + Vector2(52, 384),
+			Vector2(48, 32)
+		),
+		BRASS.lerp(ENERGY, 0.35 + 0.55 * exit_pulse),
+		false,
+		1.0
+	)
+
+	draw_colored_polygon(PackedVector2Array([
+		LAB_ORIGIN + Vector2(76, 386),
+		LAB_ORIGIN + Vector2(70, 393),
+		LAB_ORIGIN + Vector2(82, 393)
+	]), Color(ENERGY.r, ENERGY.g, ENERGY.b, 0.65 + 0.35 * exit_pulse))
+
 	draw_string(
 		ThemeDB.fallback_font,
-		LAB_ORIGIN + Vector2(56, 404),
-		"R EXIT",
-		HORIZONTAL_ALIGNMENT_LEFT,
-		48,
-		10,
-		Color("#FFD881")
+		LAB_ORIGIN + Vector2(54, 409),
+		"EXIT [R]",
+		HORIZONTAL_ALIGNMENT_CENTER,
+		44,
+		8,
+		GOLD
 	)

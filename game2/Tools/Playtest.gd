@@ -195,7 +195,7 @@ func run() -> void:
 	var entered: bool = await wait_until(func() -> bool: return bool(interior.get("inside")) and not bool(interior.get("transitioning")), 240)
 	check(entered, "R at Mira's workshop door enters the workshop")
 	check(bool(player.get_meta("inside_building", false)), "inside_building meta set in workshop")
-	player.global_position = Vector2(2200 + 384, 400 + 226)
+	player.global_position = Vector2(0 + 384, 1400 + 226)
 	player.velocity = Vector2.ZERO
 	await wait(3)
 	await tap(KEY_R)
@@ -217,7 +217,7 @@ func run() -> void:
 	await tap(KEY_ESCAPE)
 	check(not bool(interior.get("weapon_bench_open")), "ESC closes the Weapon Bench menu")
 	check(not bool(player.get("input_locked")), "Closing the bench unlocks player input")
-	player.global_position = Vector2(2200 + 240, 400 + 228)
+	player.global_position = Vector2(0 + 240, 1400 + 228)
 	await wait(3)
 	await tap(KEY_R)
 	var exited: bool = await wait_until(func() -> bool: return not bool(interior.get("inside")) and not bool(interior.get("transitioning")), 240)

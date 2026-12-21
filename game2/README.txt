@@ -157,7 +157,7 @@ Settings & Audio Buses (Scripts/Systems/SettingsManager.gd)
 Windows Build & Icon
 - Project icon: res://icon.png (128x128, generated procedurally by Tools/BuildAssetGenerator.gd)
 - Export preset "Windows Desktop" (export_presets.cfg) builds a single-file x86_64 executable with embedded PCK:
-  Builds/Windows/Emberfall.exe (version 1.0.0.0, product "Emberfall - The Last Railway")
+  Builds/Windows/Emberfall.exe (version 1.0.1.0, product "Emberfall - The Last Railway")
 - Tools/ and Builds/ are excluded from the exported PCK
 - Requires Godot 4.8.stable export templates installed in %APPDATA%\Godot\export_templates\4.8.stable\
 

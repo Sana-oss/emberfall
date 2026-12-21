@@ -7,3 +7,6 @@ tools/preview.png
 # OS / editor noise
 .DS_Store
 Thumbs.db
+
+# Godot import metadata if the root (Mosslight) project is opened
+screenshots/*.import

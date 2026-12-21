@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Emberfall - The Last Railway"
 config/description="Cozy industrial pixel-art action RPG featuring Kai and Luma across Mossbrook Village and Underground Station 07."
-config/version="1.0.0"
+config/version="1.0.1"
 run/main_scene="res://Scenes/World/MossbrookPlayable.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.png"

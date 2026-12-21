@@ -31,6 +31,9 @@ func _draw() -> void:
 	if bool(player.get_meta("on_title_screen", false)):
 		return
 
+	if bool(player.get_meta("inventory_open", false)):
+		return
+
 	if not companion_system.get("luma_unlocked"):
 		return
 

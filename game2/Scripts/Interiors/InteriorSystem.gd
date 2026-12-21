@@ -11,7 +11,9 @@ extends Node2D
 
 @export var interaction_range := 37.0
 
-const ROOM_ORIGIN := Vector2(2200, 400)
+# Kept clear of every outdoor map and the Station 07 lab / Vesper City so
+# world enemies and scenery never show through building interiors.
+const ROOM_ORIGIN := Vector2(0, 1400)
 
 const ROOM_SIZE := Vector2(480, 270)
 const AudioFX = preload("res://Scripts/Systems/AudioManager.gd")

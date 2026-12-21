@@ -1,129 +1,155 @@
-# Mosslight
+# Emberfall — The Last Railway
 
-A tiny pixel-art 2D platformer for **Godot 4.8** (standard build, GDScript only).
-Run, jump, stomp moss critters, dodge spikes, hop the pit-lined ruins and
-collect gems on the way to the **Mossflag**.
+![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?logo=godotengine&logoColor=white)
+![GDScript](https://img.shields.io/badge/language-GDScript%20only-4b8bbe)
+![Release](https://img.shields.io/badge/release-v1.0.1-e0a458)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20source-65e8d6)
 
-Everything in the repo is reproducible from scripts: sprites, tiles,
-backgrounds, sound effects, the looping theme, the `SpriteFrames`/`TileSet`
-resources, every `.tscn` scene, and the level itself.
+**A compact 3-chapter pixel-art action RPG built with Godot 4.8 (GDScript only).**
+Repair the Pump Station, tame Whisperwood Wilds, descend into Underground Station 07
+with Luma, and ride the Vesper Express to a city that never sleeps — all rendered at
+480×270 and scaled 3× to a crisp 1440×810.
 
-## Play
+### [⬇ Download for Windows x64 (v1.0.1, 37 MB)](https://github.com/Sana-oss/emberfall/releases/latest)
 
-- **Godot editor:** open this folder in Godot 4.8 and press **F5**.
-- **CLI:** `godot --path .`
+Self-contained `Emberfall.exe` — no install required. See
+[all releases](https://github.com/Sana-oss/emberfall/releases) or the
+[full reference in `game2/README.txt`](game2/README.txt).
 
-The game renders at 480x270 and scales 3x to a 1440x810 window.
+![Emberfall title screen](screenshots/01-title.png)
 
-| Action | Keyboard | Gamepad |
-| --- | --- | --- |
-| Move | `A` / `D` or `←` / `→` | Left stick |
-| Jump (hold for height) | `Space`, `W` or `↑` | Bottom face button |
-| Restart level | `R` | – |
+## Screenshots
 
-### How it plays
+| Mossbrook Village | Whisperwood Wilds |
+| --- | --- |
+| ![Mossbrook Village](screenshots/02-mossbrook.png) | ![Whisperwood Wilds and the Slime King](screenshots/04-whisperwood-wilds.png) |
+| **Guardian MK-01** | **Underground Station 07 & Luma** |
+| ![Guardian MK-01 boss fight](screenshots/03-guardian-mk01.png) | ![Station 07 lab with Luma firing an Energy Pulse](screenshots/05-station-07-luma.png) |
+| **Vesper City — Night Market** | **Vesper City — Grand Railway Station** |
+| ![Vesper City Night Market stalls](screenshots/06-vesper-night-market.png) | ![Grand Railway Station and the return train](screenshots/07-vesper-station.png) |
+| **Weapon Bench** | **Inventory** |
+| ![Mira's Weapon Bench forge menu](screenshots/08-weapon-bench.png) | ![24-slot inventory with weapon stats](screenshots/09-inventory.png) |
 
-- 224x17 tile stage: 46 gems, 5 checkpoints, 6 patrolling enemies, 9 spikes, 1 goal.
-- Three hearts. Damage knocks you back and grants brief invulnerability.
-- Touching an enemy from the side or top hurts (unless you land on it — a stomp
-  squashes the enemy and bounces you). Spikes and bottomless pits hurt too.
-- On death you respawn at the last checkpoint (or the start) after a short
-  shake-and-delay; gems you already collected stay collected.
-- Reaching the flag stops the timer and shows a **LEVEL CLEAR!** panel with
-  gems, time and deaths. `R` reloads the level and restarts the timer.
-- `R` also works at any time to reset the run.
+## What's inside
+
+### Chapter 1 — Mossbrook Village & Whisperwood Wilds
+- A 1600×1200 scrolling village with a dynamic day/night cycle, warm streetlamps, animated river, wooden bridge, and four enterable buildings (Kai's House, Mira's Workshop, Otis's General Store, Abandoned Research House).
+- Repair the Pump Station, run errands for Bruno, Mira and Otis, upgrade your wrench, and activate the Railway Terminal to face **Guardian MK-01** (24 HP) — its Ancient Core unlocks Station 07.
+- Walk east through the open gate into **Whisperwood Wilds** (1280×960): 10 wild slimes, the **Slime King** mini-boss (16 HP), and the Old Rail Chest that holds the Railbreaker Wrench.
+- Moss, Frost and Toxic slimes with XP, leveling, coins, loot, particles and floating damage text. Slimes have a 20% chance to drop a Healing Potion.
+
+### Chapter 2 — Underground Station 07 & Luma
+- Meet **Luma** and switch between Kai and Luma with `Tab`. Luma fires ranged Energy Pulses, raises an Energy Shield, and has her own energy bar and module collection.
+- An off-map research laboratory full of reusable industrial devices: generators, energy relays, pressure switches, steel doors, secret panels, breakable crates and treasure.
+- Ranged **Security Drone MK-02** enemies, the Archive Key reward, and guide-rail beacons/prompts for the Station 07 elevator and lab exit.
+
+### Chapter 3 — Vesper City
+- Board the **Vesper Express** from the Mossbrook platform (requires the Archive Key) and arrive in a 1280×960 multi-district city: Grand Railway Station, Central Plaza fountain, Night Market, Factory District, Apartments, Clock Tower and Upper Residential terrace.
+- Six Night Market stalls sell potions, copper ore and noodles, craft Tinker Batteries, and forge the Gear Boomerang and Luma's Prism Beam.
+- Fish at the Upper Residential pond, rest on the apartment bench, and help Nora recover three Ancient Gears to earn the Chrono Wrench.
+- Repair the Factory Core to summon **Chronos MK-III** (55 HP); defeating it restores the Clock Tower relay and completes Chapter 3.
+
+### Combat, gear & progression
+- **9 weapons**, each with its own reach, timing, swing arc, sound and hit feel: Rusty Wrench, Copper Wrench, Railbreaker Wrench, Steel Wrench, Chrono Wrench, Spark Baton (fast stunning jabs), Signal Lance (long thrust), Rail Maul (heavy slam with shockwave) and Gear Boomerang (flies out and returns).
+- **3 Luma modules**: Energy Pulse, Tri-Bolt Prism (three-bolt fan) and Prism Beam (piercing beam).
+- Forge gear at Mira's Weapon Bench, cycle owned weapons/modules with `X`, and track everything in the 24-slot inventory and quest journal.
+- Hit-stop, hit flash, particles, camera shake, knockback, dodge roll, shield, healing potions, save/load and quick-save.
+
+### Audio, settings & build
+- **9 chiptune music loops** and **57 sound effects**, all generated procedurally from scratch by a checked-in Python script (standard library only). Music switches by area, boss and screen.
+- Settings panel (`O` from Title or Pause) for Music/SFX volume, mute toggles and fullscreen, stored in a separate user config alongside the save file.
+- Windows x64 export builds a single self-contained `Emberfall.exe` with an embedded PCK.
+
+## Controls
+
+| Action | Key |
+| --- | --- |
+| Move | `W` `A` `S` `D` or Arrow keys |
+| Run | `Shift` |
+| Attack (Kai) / fire module (Luma) | `Space` |
+| Swap weapon (Kai) / module (Luma) | `X` |
+| Dodge roll (Kai) / Energy Shield (Luma) | `Q` |
+| Switch between Kai and Luma | `Tab` |
+| Talk / interact / repair the pump | `E` |
+| Enter or leave buildings, use furniture, elevator, lab devices, board the train | `R` |
+| Activate Railway Terminal | `F` |
+| Drink Healing Potion | `H` |
+| Inventory (24 slots, `PgUp`/`PgDn` to change page) | `I` |
+| Quest Journal | `J` |
+| Pause menu | `P` or `Esc` |
+| Quick save | `F5` |
+| Settings (from Title or Pause) | `O` |
+
+In the Settings panel use `Up`/`Down` to select, `Left`/`Right` to adjust, `Enter` to
+activate and `Esc` to go back. Inside the inventory, `WASD`/Arrows select slots, `X`
+swaps gear, and `I` closes the panel.
+
+## Run from source
+
+Requires **Godot 4.8** (standard build — no C#/.NET needed).
+
+```bash
+# From the repository root
+godot --path game2
+```
+
+Or open `game2/project.godot` in the Godot editor and press **F5**. The main scene is
+`res://Scenes/World/MossbrookPlayable.tscn`.
+
+Saves and settings are written to
+`%APPDATA%\Godot\app_userdata\Emberfall - The Last Railway\`
+(`emberfall_save.cfg` and `emberfall_settings.cfg`).
+
+## Reproducible assets, rebuild & verification
+
+Everything in the game — pixel art, tilesets, world layout, scenes, music and sound
+effects — is reproducible from checked-in scripts:
+
+| Tool | Purpose |
+| --- | --- |
+| `game2/Tools/RebuildEmberfall.ps1` | Full rebuild: art, audio, import, world, scenes, validation |
+| `game2/Tools/CreateAssets.gd` / `BuildAssetGenerator.gd` | Procedural pixel-art generator |
+| `game2/Tools/CreateWorld.gd` / `BuildWorldGenerator.gd` | Procedural world / tilemap builder |
+| `game2/Tools/AssembleGame.gd` | Scene assembly |
+| `game2/Tools/generate_audio.py` | Procedural music + SFX generator (Python standard library) |
+| `game2/Tools/ValidateGame.gd` | Structural project validation |
+| `game2/Tools/SmokeTest.gd` | 228-assertion headless smoke test |
+| `game2/Tools/Playtest.gd` | End-to-end simulated-keyboard playtest (60 checks) |
+| `game2/Tools/BuildWindows.ps1` | Windows x64 export (`Builds/Windows/Emberfall.exe`) |
+
+```powershell
+# Rebuild assets, world, scenes and audio
+powershell -ExecutionPolicy Bypass -File "game2/Tools/RebuildEmberfall.ps1"
+
+# Run the checks
+godot --headless --path game2 --script "res://Tools/SmokeTest.gd"
+godot --headless --fixed-fps 60 --path game2 --script "res://Tools/Playtest.gd"
+godot --headless --path game2 --script "res://Tools/ValidateGame.gd"
+
+# Export the Windows build
+powershell -ExecutionPolicy Bypass -File "game2/Tools/BuildWindows.ps1"
+```
 
 ## Project layout
 
 ```
-project.godot          input map, 480x270 viewport, nearest filtering, GL Compatibility
-scenes/                player, enemy, gem, goal, spike, checkpoint, main (.tscn)
-scripts/
-  game.gd              level parser, spawning, camera, audio, checkpoints, respawn, win state
-  player.gd            platformer controller (coyote time, jump buffer, variable jump, stomp)
-  enemy.gd, gem.gd, spike.gd, checkpoint.gd, goal.gd, fx.gd, bg.gd, hud.gd
-levels/level1.txt      224x17 ASCII level (generated by tools/build_level.py)
-assets/                generated PNG art, WAV audio, SpriteFrames + TileSet (.tres)
-tools/
-  generate_art.py      sprites, tileset, backgrounds, icon, preview sheet (stdlib only)
-  generate_sfx.py      SFX + 8-bar theme.wav at 22050 Hz (stdlib only)
-  build_level.py       level DSL, validation asserts, writes levels/level1.txt
-  build_resources.gd   rebuilds *_frames.tres and tileset.tres from the PNGs
-  build_scenes.gd      rebuilds every scene in scenes/
+game2/                  Emberfall Godot 4.8 project
+  project.godot         main scene, window settings, version
+  Scripts/              player, combat, companions, chapters, UI, systems
+  Scenes/               world, player and building scenes
+  Assets/               generated pixel-art PNGs and tilesets
+  Audio/                generated music (Music/) and SFX (SFX/)
+  Tools/                asset/world generators, tests, rebuild and export scripts
+  README.txt            full feature, controls and build reference
+screenshots/            images used in this README
 ```
 
-`tools/` contains a `.gdignore` so Godot does not import the generated contact
-sheet (`tools/preview.png`); the two `build_*.gd` scripts are still runnable by
-their explicit `res://tools/...` path.
+> Emberfall lives in `game2/`. The repository root also contains an older, unrelated
+> Godot prototype (Mosslight) from before Emberfall was added.
 
-## Regenerating everything
+## Release notes
 
-Run from the project root. Requires Python 3 and the `godot` CLI on `PATH`
-(on PowerShell: `$env:Path += ";$env:LOCALAPPDATA\Programs\Godot"`).
-
-```powershell
-python tools/generate_art.py      # PNG sprites, tiles, backgrounds, icon.png, tools/preview.png
-python tools/generate_sfx.py      # assets/sfx/*.wav and assets/music/theme.wav
-python tools/build_level.py       # levels/level1.txt (prints marker counts)
-
-godot --headless --path . --import                                   # reimport PNG/WAV files
-godot --headless --path . --script res://tools/build_resources.gd    # SpriteFrames + TileSet
-godot --headless --path . --script res://tools/build_scenes.gd       # scenes/*.tscn
-```
-
-Notes:
-
-- Regenerate `build_resources.gd` after changing art dimensions or tile layout
-  constants in that script, and `build_scenes.gd` after changing a script's
-  `class_name`, exported properties or node structure (scenes store scripts and
-  properties, so ordinary code edits inside existing functions need no rebuild).
-- The `.import` files next to `assets/` and `icon.png` are committed so imports
-  stay stable; `.godot/` and `tools/preview.png` are ignored.
-- Headless Godot may print `ObjectDB instances were leaked` / `resources still
-  in use at exit` when the process is force-quit while audio is active (for
-  example during `--quit-after` smoke runs). This is a harmless engine shutdown
-  notice; the exit code is 0.
-
-## Level format
-
-`levels/level1.txt` is a plain ASCII grid read by `scripts/game.gd`
-(blank lines ignored, longest row sets the level width):
-
-| Char | Meaning |
-| --- | --- |
-| `#` | ground (grass top / flowers on the surface, dirt below) |
-| `S` | stone block (top and body variants) |
-| `B` | bush decoration (non-solid) |
-| `^` | spike hazard (sits on the ground/or stone cell below it) |
-| `o` | gem |
-| `e` | enemy (spawns above the solid cell below it) |
-| `c` | checkpoint |
-| `G` | goal flag |
-| `P` | player spawn |
-| `.` | empty air |
-
-The hand-authored source of truth is the grid DSL in `tools/build_level.py`.
-Edit the spans/markers there and rerun `python tools/build_level.py`; its
-assertions check row widths, marker support, pit emptiness and goal clearance
-before writing the level.
-
-## Tuning
-
-- Movement and jump feel (run speed, acceleration, gravity, jump velocity, jump
-  cut, coyote time, jump buffer, stomp bounce, max health): constants at the top
-  of `scripts/player.gd`.
-- Enemy speed, gravity, patrol turn-around: constants at the top of
-  `scripts/enemy.gd`.
-- Camera look-ahead, respawn delay, music volume: constants in `scripts/game.gd`.
-- Controls: `[input]` section of `project.godot`.
-
-## Asset overview
-
-- Player sheet 16x24 frames: idle (2), run (6), jump, fall; faces right.
-- Gem 16x16: 6-frame spin. Enemy 16x16: 4 walk frames + squashed. Goal 24x48.
-- Particles: `dust.png` (4x4), `spark.png` (7x7).
-- TileSet: 16x16, 7 tiles (grass, flowering grass, dirt, stone top, stone body,
-  spikes, bush drawn as decorations; 0–4 are solid in physics).
-- Background layers: banded sky gradient, two tileable hill strips, two clouds.
-- Audio: 22050 Hz mono 16-bit WAVs — `jump`, `land`, `gem`, `stomp`, `hurt`,
-  `checkpoint`, `win` and the tileable 8-bar / 104 BPM `theme.wav`.
+- **v1.0.1** — Fixed world enemies and scenery showing through building interiors;
+  companion HUD no longer overlaps the inventory panel; rebuilt Windows x64 build.
+- **v1.0.0** — First public release: 3 chapters, 9 weapons, 3 Luma modules, 9 music
+  tracks, 57 sound effects, settings panel and self-contained Windows build.

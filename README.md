@@ -2,7 +2,7 @@
 
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?logo=godotengine&logoColor=white)
 ![GDScript](https://img.shields.io/badge/language-GDScript%20only-4b8bbe)
-![Release](https://img.shields.io/badge/release-v1.0.1-e0a458)
+![Release](https://img.shields.io/badge/release-v1.1.0-e0a458)
 ![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20source-65e8d6)
 
 **A compact 3-chapter pixel-art action RPG built with Godot 4.8 (GDScript only).**
@@ -10,11 +10,12 @@ Repair the Pump Station, tame Whisperwood Wilds, descend into Underground Statio
 with Luma, and ride the Vesper Express to a city that never sleeps — all rendered at
 480×270 and scaled 3× to a crisp 1440×810.
 
-### [⬇ Download for Windows x64 (v1.0.1, 37 MB)](https://github.com/Sana-oss/emberfall/releases/latest)
+### [⬇ Download for Windows x64 (v1.1.0, 37 MB)](https://github.com/Sana-oss/emberfall/releases/latest)
 
 Self-contained `Emberfall.exe` — no install required. See
-[all releases](https://github.com/Sana-oss/emberfall/releases) or the
-[full reference in `game2/README.txt`](game2/README.txt).
+[all releases](https://github.com/Sana-oss/emberfall/releases),
+[the full reference in `game2/README.txt`](game2/README.txt) or the
+[content roadmap](ROADMAP.md).
 
 ![Emberfall title screen](screenshots/01-title.png)
 
@@ -29,6 +30,8 @@ Self-contained `Emberfall.exe` — no install required. See
 | ![Vesper City Night Market stalls](screenshots/06-vesper-night-market.png) | ![Grand Railway Station and the return train](screenshots/07-vesper-station.png) |
 | **Weapon Bench** | **Inventory** |
 | ![Mira's Weapon Bench forge menu](screenshots/08-weapon-bench.png) | ![24-slot inventory with weapon stats](screenshots/09-inventory.png) |
+| **Whitepeak Quarry** | **Crystal Golem** |
+| ![Whitepeak Quarry lift and area banner](screenshots/10-whitepeak-quarry.png) | ![Crystal Golem boss fight in Whitepeak Quarry](screenshots/11-crystal-golem.png) |
 
 ## What's inside
 
@@ -37,6 +40,13 @@ Self-contained `Emberfall.exe` — no install required. See
 - Repair the Pump Station, run errands for Bruno, Mira and Otis, upgrade your wrench, and activate the Railway Terminal to face **Guardian MK-01** (24 HP) — its Ancient Core unlocks Station 07.
 - Walk east through the open gate into **Whisperwood Wilds** (1280×960): 10 wild slimes, the **Slime King** mini-boss (16 HP), and the Old Rail Chest that holds the Railbreaker Wrench.
 - Moss, Frost and Toxic slimes with XP, leveling, coins, loot, particles and floating damage text. Slimes have a 20% chance to drop a Healing Potion.
+
+### Side map — Whitepeak Quarry
+- Find the snowy mine gate north-east of Whisperwood's pond (`[E] Enter Whitepeak Quarry`) to ride the lift into a 1280×960 frozen crystal quarry.
+- Four hovering **Frost Wisps** fire telegraphed ice shards and three **Frost Slimes** guard the paths.
+- The **Crystal Golem** (30 HP) mini-boss alternates rock volleys at range with shockwave ground slams, and enrages below half health.
+- Break the seal on the **Crystal Chest** to claim the **Frostbite Pick** (4 DMG hammer-type slam with a half-damage shockwave and brief chill stun) plus Energy Crystals. Later clears pay out gold and potions.
+- Has its own `quarry` music track, boss warning, lift prompts and save persistence.
 
 ### Chapter 2 — Underground Station 07 & Luma
 - Meet **Luma** and switch between Kai and Luma with `Tab`. Luma fires ranged Energy Pulses, raises an Energy Shield, and has her own energy bar and module collection.
@@ -50,13 +60,13 @@ Self-contained `Emberfall.exe` — no install required. See
 - Repair the Factory Core to summon **Chronos MK-III** (55 HP); defeating it restores the Clock Tower relay and completes Chapter 3.
 
 ### Combat, gear & progression
-- **9 weapons**, each with its own reach, timing, swing arc, sound and hit feel: Rusty Wrench, Copper Wrench, Railbreaker Wrench, Steel Wrench, Chrono Wrench, Spark Baton (fast stunning jabs), Signal Lance (long thrust), Rail Maul (heavy slam with shockwave) and Gear Boomerang (flies out and returns).
+- **10 weapons**, each with its own reach, timing, swing arc, sound and hit feel: Rusty Wrench, Copper Wrench, Railbreaker Wrench, Steel Wrench, Chrono Wrench, Spark Baton (fast stunning jabs), Signal Lance (long thrust), Rail Maul (heavy slam with shockwave), Gear Boomerang (flies out and returns) and Frostbite Pick (icy quarry slam with chill stun).
 - **3 Luma modules**: Energy Pulse, Tri-Bolt Prism (three-bolt fan) and Prism Beam (piercing beam).
 - Forge gear at Mira's Weapon Bench, cycle owned weapons/modules with `X`, and track everything in the 24-slot inventory and quest journal.
 - Hit-stop, hit flash, particles, camera shake, knockback, dodge roll, shield, healing potions, save/load and quick-save.
 
 ### Audio, settings & build
-- **9 chiptune music loops** and **57 sound effects**, all generated procedurally from scratch by a checked-in Python script (standard library only). Music switches by area, boss and screen.
+- **10 chiptune music loops** and **60 sound effects**, all generated procedurally from scratch by a checked-in Python script (standard library only). Music switches by area, boss and screen.
 - Settings panel (`O` from Title or Pause) for Music/SFX volume, mute toggles and fullscreen, stored in a separate user config alongside the save file.
 - Windows x64 export builds a single self-contained `Emberfall.exe` with an embedded PCK.
 
@@ -113,8 +123,8 @@ effects — is reproducible from checked-in scripts:
 | `game2/Tools/AssembleGame.gd` | Scene assembly |
 | `game2/Tools/generate_audio.py` | Procedural music + SFX generator (Python standard library) |
 | `game2/Tools/ValidateGame.gd` | Structural project validation |
-| `game2/Tools/SmokeTest.gd` | 228-assertion headless smoke test |
-| `game2/Tools/Playtest.gd` | End-to-end simulated-keyboard playtest (60 checks) |
+| `game2/Tools/SmokeTest.gd` | 259-assertion headless smoke test |
+| `game2/Tools/Playtest.gd` | End-to-end simulated-keyboard playtest (68 checks) |
 | `game2/Tools/BuildWindows.ps1` | Windows x64 export (`Builds/Windows/Emberfall.exe`) |
 
 ```powershell
@@ -149,6 +159,9 @@ screenshots/            images used in this README
 
 ## Release notes
 
+- **v1.1.0** — Content update: new **Whitepeak Quarry** side map with Frost Wisps, Frost Slimes
+  and the Crystal Golem mini-boss; new **Frostbite Pick** weapon; 3 new sound effects and a new
+  `quarry` music track; expanded automated tests.
 - **v1.0.1** — Fixed world enemies and scenery showing through building interiors;
   companion HUD no longer overlaps the inventory panel; rebuilt Windows x64 build.
 - **v1.0.0** — First public release: 3 chapters, 9 weapons, 3 Luma modules, 9 music

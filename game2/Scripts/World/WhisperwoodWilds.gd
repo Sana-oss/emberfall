@@ -16,6 +16,8 @@ const ENTRY_GAP_BOTTOM := 672.0
 const KING_LOCAL := Vector2(1020, 540)
 const CHEST_LOCAL := Vector2(1136, 486)
 const SIGN_LOCAL := Vector2(150, 556)
+const QUARRY_GATE_LOCAL := Vector2(1150, 130)
+const QUARRY_GATE_RADIUS := 52.0
 
 const SLIME_SPAWNS := [
 	[Vector2(520, 612), 0],
@@ -119,6 +121,9 @@ func _process(delta: float) -> void:
 func _is_indoor() -> bool:
 	if not is_instance_valid(player):
 		return true
+	# Whitepeak Quarry sits north of the Wilds at negative world Y.
+	if player.global_position.y < 0.0:
+		return true
 	return bool(player.get_meta("inside_building", false)) or bool(player.get_meta("inside_lab", false)) or bool(player.get_meta("inside_city", false))
 
 
@@ -126,7 +131,7 @@ func is_player_in_wilds() -> bool:
 	if not is_instance_valid(player) or _is_indoor():
 		return false
 	var p: Vector2 = player.global_position
-	return p.x >= ORIGIN.x and p.x <= ORIGIN.x + SIZE.x + 24.0 and p.y >= -24.0 and p.y <= SIZE.y + 24.0
+	return p.x >= ORIGIN.x and p.x <= ORIGIN.x + SIZE.x + 24.0 and p.y >= 0.0 and p.y <= SIZE.y + 24.0
 
 
 func update_camera(now_in_wilds: bool) -> void:
@@ -165,6 +170,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var local: Vector2 = player.global_position - ORIGIN
+	if local.distance_to(QUARRY_GATE_LOCAL) <= QUARRY_GATE_RADIUS:
+		get_viewport().set_input_as_handled()
+		enter_quarry()
+		return
 	if local.distance_to(CHEST_LOCAL) <= 56.0:
 		get_viewport().set_input_as_handled()
 		open_rail_chest()
@@ -172,6 +181,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if local.distance_to(SIGN_LOCAL) <= 54.0:
 		get_viewport().set_input_as_handled()
 		read_sign()
+
+
+func enter_quarry() -> void:
+	var quarry := get_parent().get_node_or_null("WhitepeakQuarry")
+	if quarry == null or not quarry.has_method("enter_quarry"):
+		return
+	quarry.call("enter_quarry")
+
+
+func current_quarry_prompt() -> String:
+	if not is_instance_valid(player) or not is_player_in_wilds():
+		return ""
+	if (player.global_position - ORIGIN).distance_to(QUARRY_GATE_LOCAL) <= QUARRY_GATE_RADIUS:
+		return "[E] Enter Whitepeak Quarry"
+	return ""
 
 
 func read_sign() -> void:
@@ -287,6 +311,35 @@ func _draw() -> void:
 	if font != null:
 		draw_string(font, Vector2(ox + SIGN_LOCAL.x - 22.0, oy + SIGN_LOCAL.y - 10.0), "WILDS", HORIZONTAL_ALIGNMENT_CENTER, 44, 8, Color("#FFF1CF"))
 
+	# Whitepeak Quarry mine gate (north-east of the pond)
+	var gx := ox + QUARRY_GATE_LOCAL.x
+	var gy := oy + QUARRY_GATE_LOCAL.y
+	draw_set_transform(Vector2(gx, gy + 4), 0.0, Vector2(1.7, 0.52))
+	draw_circle(Vector2.ZERO, 24.0, Color("#E9F4FA"))
+	draw_set_transform(Vector2.ZERO)
+	draw_circle(Vector2(gx, gy - 6), 26.0, Color("#3B4A59"))
+	draw_circle(Vector2(gx - 48, gy - 2), 20.0, Color("#3B4A59"))
+	draw_circle(Vector2(gx + 6, gy - 22), 24.0, Color("#586E82"))
+	draw_circle(Vector2(gx + 2, gy - 40), 18.0, Color("#E9F4FA"))
+	draw_circle(Vector2(gx - 28, gy - 22), 11.0, Color("#E9F4FA"))
+	draw_rect(Rect2(gx - 20, gy - 34, 40, 40), Color("#29283B"))
+	draw_circle(Vector2(gx, gy - 34), 20.0, Color("#29283B"))
+	draw_rect(Rect2(gx - 16, gy - 32, 32, 36), Color("#141A26"))
+	draw_circle(Vector2(gx, gy - 32), 16.0, Color("#141A26"))
+	draw_rect(Rect2(gx - 24, gy - 4, 6, 14), Color("#6B4E3D"))
+	draw_rect(Rect2(gx + 18, gy - 4, 6, 14), Color("#6B4E3D"))
+	draw_rect(Rect2(gx - 24, gy - 50, 48, 6), Color("#6B4E3D"))
+	draw_rect(Rect2(gx - 24, gy - 50, 48, 2), Color("#8A6850"))
+	draw_circle(Vector2(gx - 14, gy - 26), 4.0, Color(0.55, 0.9, 1.0, 0.45))
+	draw_circle(Vector2(gx + 12, gy - 14), 3.0, Color(0.55, 0.9, 1.0, 0.4))
+	draw_circle(Vector2(gx + 28, gy - 28), 10.0, Color(1.0, 0.82, 0.45, 0.16))
+	draw_circle(Vector2(gx + 28, gy - 28), 3.0, Color("#FFD881"))
+	draw_rect(Rect2(gx - 30, gy - 72, 60, 16), Color("#29283B"))
+	draw_rect(Rect2(gx - 28, gy - 70, 56, 12), Color("#1B2230"))
+	draw_rect(Rect2(gx - 28, gy - 70, 56, 12), Color("#C99242"), false, 1.0)
+	if font != null:
+		draw_string(font, Vector2(gx - 27, gy - 61), "QUARRY", HORIZONTAL_ALIGNMENT_CENTER, 54, 7, Color("#FFD881"))
+
 	# Old Rail Chest
 	var cx := ox + CHEST_LOCAL.x
 	var cy := oy + CHEST_LOCAL.y
@@ -328,7 +381,10 @@ func _draw_ui() -> void:
 
 	var local: Vector2 = player.global_position - ORIGIN
 	var canvas_xf := get_viewport().get_canvas_transform()
-	if local.distance_to(CHEST_LOCAL) <= 56.0:
+	if local.distance_to(QUARRY_GATE_LOCAL) <= QUARRY_GATE_RADIUS:
+		var gate_pos := ORIGIN + QUARRY_GATE_LOCAL + Vector2(0, -34)
+		_draw_prompt_world(canvas_xf * gate_pos, "[E] Enter Whitepeak Quarry")
+	elif local.distance_to(CHEST_LOCAL) <= 56.0:
 		var world_pos := ORIGIN + CHEST_LOCAL + Vector2(0, -24)
 		_draw_prompt_world(canvas_xf * world_pos, "[E] Old Rail Chest")
 	elif local.distance_to(SIGN_LOCAL) <= 54.0:

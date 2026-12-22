@@ -17,6 +17,7 @@ const ORDER := [
 	"signal_lance",
 	"rail_maul",
 	"gear_boomerang",
+	"frost_pick",
 ]
 
 const NAME_TO_ID := {
@@ -29,6 +30,7 @@ const NAME_TO_ID := {
 	"Signal Lance": "signal_lance",
 	"Rail Maul": "rail_maul",
 	"Gear Boomerang": "gear_boomerang",
+	"Frostbite Pick": "frost_pick",
 }
 
 ## Weapons forged at Mira's Weapon Bench (InteriorSystem).
@@ -220,6 +222,29 @@ const WEAPONS := {
 		"primary": Color("#FFD881"),
 		"secondary": Color("#C97542"),
 		"description": "Thrown gear flies out and back, hitting all foes.",
+	},
+	"frost_pick": {
+		"name": "Frostbite Pick",
+		"damage": 4,
+		"cooldown": 0.46,
+		"type": "hammer",
+		"reach": 24.0,
+		"radius": 40.0,
+		"near_radius": 36.0,
+		"aoe_radius": 40.0,
+		"aoe_damage_ratio": 0.5,
+		"knockback": 80.0,
+		"arc": 1.7,
+		"stun": 0.25,
+		"hitstop": 0.05,
+		"kill_hitstop": 0.09,
+		"shake": 3.4,
+		"kill_shake": 5.8,
+		"swing_sfx": "frost_pick",
+		"swing_pitch": 1.08,
+		"primary": Color("#BFEFFF"),
+		"secondary": Color("#5FB7D9"),
+		"description": "Icy quarry pick: 4 DMG slam that briefly chills foes.",
 	},
 }
 

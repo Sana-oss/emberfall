@@ -24,7 +24,7 @@ Space                : Attack (Kai: equipped weapon / Luma: Energy Pulse)
 X                    : Swap equipped weapon (Kai) / Energy Pulse module (Luma) — cycles owned gear; also works in Inventory
 Q                    : Kai Dodge Roll / Luma Energy Shield
 Tab                  : Switch between Kai and Luma (once unlocked in Chapter 2)
-E                    : Talk to NPCs (Mira, Otis, Bruno) / Repair Pump Station
+E                    : Talk to NPCs (Mira, Otis, Bruno) / Repair Pump Station / Enter Whitepeak Quarry at the Wilds mine gate / Claim the Crystal Chest
 R                    : Enter/Leave buildings, interact with furniture, use Station 07 elevator, operate lab devices
 F                    : Activate Railway Terminal (spawns Guardian MK-01 once pump is online)
 H                    : Drink Healing Potion (+3 HP)
@@ -62,6 +62,19 @@ Whisperwood Wilds (Second Outdoor Map — East of Mossbrook)
   clear, or 40 Gold + 2 Healing Potions if you already wield a stronger wrench
 - Entrance signpost [E] gives directions; dedicated "wilds" music track; Wilds progress (Slime King and
   chest) persists in saves; quest journal tracks the Wilds objective
+
+Whitepeak Quarry (Side Map — North of Whisperwood Wilds)
+- Use [E] at the snowy mine gate north-east of Whisperwood's pond ("QUARRY" sign) to ride the
+  Whitepeak Lift into a frozen crystal quarry (1280x960 custom-drawn map)
+- New enemies: 4 hovering Frost Wisps (ranged ice shards) and 3 Frost Slimes
+- Mini-boss: Crystal Golem (30 HP) — telegraphed rock volleys at range, shockwave ground slams up
+  close and an enraged phase below half health; boss HP bar and dedicated warning
+- Defeat the Golem to break the seal on the Crystal Chest [E] (north-west): first clear grants the
+  Frostbite Pick (4 DMG hammer-type slam with half-damage shockwave and brief chill stun) plus
+  2 Energy Crystals; later opens grant 60 Gold and 2 Healing Potions
+- New "quarry" music track (and the Guardian boss theme near the Golem), 3 new SFX
+  (frost_pick, wisp_shot, golem_slam), signpost and lift prompts, area banner
+- Quarry progress (visited, golem_defeated, chest_opened) persists in saves under [quarry]
 
 Building Interiors (InteriorSystem.gd)
 - Kai's House: Sleep until morning, cook Mushroom Soup (2 Mushrooms -> +5 HP), storage chest, old letter
@@ -115,6 +128,8 @@ Weapons & Arsenal (Scripts/Combat/WeaponDatabase.gd)
     plus a ground shockwave around the impact point (half damage to nearby foes) and huge knockback
   - Gear Boomerang (Vesper City Tinker stall: 1 Battery + 1 Energy Crystal + 45g): 2 DMG, 0.42s; throws a
     spinning gear that flies out 130px and returns, hitting each enemy once per throw
+  - Frostbite Pick (Whitepeak Quarry Crystal Chest): 4 DMG, 0.46s, RNG 72; icy quarry pick with a
+    ground shockwave (half damage around the impact) and a brief 0.25s chill stun on primary targets
 - Each weapon has its own swing arc/thrust/projectile drawing, sound pitch, hit-stop, camera shake and
   knockback; melee weapons keep gentle aim-assist toward the nearest enemy in front.
 - Acquisition: Mira's Workshop has a Weapon Bench [R] (UP/DOWN select, ENTER/R forge, ESC close) listing
@@ -140,8 +155,8 @@ Luma Energy Pulse Modules (Scripts/Combat/LumaModuleDatabase.gd)
 - Dynamic display of all items, icons, counts, descriptions, coins, level, weapon/module stats, swap hint, and XP
 
 Audio Pass (Scripts/Systems/AudioManager.gd + Tools/generate_audio.py)
-- 9 procedurally generated chiptune music loops (22.05 kHz mono WAV): title, mossbrook, interior, lab, vesper, wilds, boss_guardian, boss_chronos, victory
-- 57 procedurally generated SFX: UI, dialogue, doors/chests, crafting/shops, combat, per-weapon SFX (spark_zap, lance_thrust, maul_slam, boomerang_throw), Luma abilities (energy_pulse, luma_tri, luma_beam), bosses, drones, slimes, fishing, train, save/load, level-up
+- 10 procedurally generated chiptune music loops (22.05 kHz mono WAV): title, mossbrook, interior, lab, vesper, wilds, quarry, boss_guardian, boss_chronos, victory
+- 60 procedurally generated SFX: UI, dialogue, doors/chests, crafting/shops, combat, per-weapon SFX (spark_zap, lance_thrust, maul_slam, boomerang_throw, frost_pick), Luma abilities (energy_pulse, luma_tri, luma_beam), frost wisp / golem (wisp_shot, golem_slam), bosses, drones, slimes, fishing, train, save/load, level-up
 - Context-aware music switching by area/boss/screen, with paused-screen ducking and pooled SFX voices
 - All assets regenerate deterministically from Tools/generate_audio.py (pure Python standard library)
 
@@ -157,7 +172,7 @@ Settings & Audio Buses (Scripts/Systems/SettingsManager.gd)
 Windows Build & Icon
 - Project icon: res://icon.png (128x128, generated procedurally by Tools/BuildAssetGenerator.gd)
 - Export preset "Windows Desktop" (export_presets.cfg) builds a single-file x86_64 executable with embedded PCK:
-  Builds/Windows/Emberfall.exe (version 1.0.1.0, product "Emberfall - The Last Railway")
+  Builds/Windows/Emberfall.exe (version 1.1.0.0, product "Emberfall - The Last Railway")
 - Tools/ and Builds/ are excluded from the exported PCK
 - Requires Godot 4.8.stable export templates installed in %APPDATA%\Godot\export_templates\4.8.stable\
 
@@ -179,9 +194,11 @@ Weapon Bench menu with arrow/ENTER/ESC keys to forge Tri-Bolt Prism and Spark Ba
 with X, unlocks Luma, TAB-switches, swaps modules with X, fires a Tri-Bolt volley with SPACE,
 toggles pause with P, then exercises the Chapter 3 guide rails at the Mossbrook Express platform
 (locked prompt and R refusal without the Archive Key, unlock prompt and R boarding after granting
-it), rides to Vesper City, and presses R on the return mat to ride back. --fixed-fps 60 keeps
-movement and fades deterministic. SmokeTest.gd runs 228 assertions (including the Chapter 2
-elevator/lab-exit and Chapter 3 platform/return-mat prompt radii and messages).
+it), rides to Vesper City, and presses R on the return mat to ride back, then presses E at the
+Whisperwood quarry gate to enter Whitepeak Quarry and E at the lift to return. --fixed-fps 60 keeps
+movement and fades deterministic. Playtest.gd runs 68 checks. SmokeTest.gd runs 259 assertions
+(including the Chapter 2 elevator/lab-exit prompts, Chapter 3 platform/return-mat prompt radii,
+and the Whitepeak Quarry gate, Golem, Crystal Chest, Frostbite Pick and save/load checks).
 
 The rebuild script runs Python (python or py) for STEP 2 to regenerate Audio/Music and Audio/SFX.
 To regenerate audio only:

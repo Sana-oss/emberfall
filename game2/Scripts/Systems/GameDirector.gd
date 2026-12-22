@@ -555,6 +555,14 @@ func save_game() -> void:
 			whisperwood.call("get_save_data")
 		)
 
+	var quarry := get_parent().get_node_or_null("WhitepeakQuarry")
+	if quarry != null:
+		save.set_value(
+			"quarry",
+			"data",
+			quarry.call("get_save_data")
+		)
+
 	var err := save.save(save_path)
 	if err == OK:
 		AudioFX.sfx(get_tree(), "save")
@@ -668,6 +676,17 @@ func load_game() -> void:
 			var loaded_in_wilds := bool(whisperwood.call("is_player_in_wilds"))
 			whisperwood.call("update_camera", loaded_in_wilds)
 			whisperwood.set("in_wilds", loaded_in_wilds)
+
+	var quarry := get_parent().get_node_or_null("WhitepeakQuarry")
+	if quarry != null:
+		var quarry_data: Dictionary = save.get_value(
+			"quarry",
+			"data",
+			{}
+		)
+		quarry.call("restore_save_data", quarry_data)
+		if quarry.has_method("sync_from_player"):
+			quarry.call("sync_from_player")
 
 	if interior_system != null:
 		var chests: Dictionary = save.get_value(

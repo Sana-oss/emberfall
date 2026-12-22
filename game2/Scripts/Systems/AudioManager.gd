@@ -21,6 +21,7 @@ const MUSIC_TRACKS := [
 	"lab",
 	"vesper",
 	"wilds",
+	"quarry",
 	"boss_guardian",
 	"boss_chronos",
 	"victory",
@@ -46,6 +47,9 @@ const SFX_TRIM_DB := {
 	"spark_zap": -3.0,
 	"lance_thrust": -2.0,
 	"maul_slam": -1.0,
+	"frost_pick": -2.0,
+	"golem_slam": -1.0,
+	"wisp_shot": -3.0,
 	"boomerang_throw": -3.0,
 	"luma_beam": -2.0,
 	"luma_tri": -2.0,
@@ -67,6 +71,7 @@ const SCREEN_SETTINGS := 4
 @export var chapter_three: Node2D
 @export var interior_system: Node2D
 @export var whisperwood: Node2D
+@export var quarry: Node2D
 
 var current_music := ""
 var music_playing := false
@@ -192,6 +197,9 @@ func desired_music() -> String:
 	if is_instance_valid(game_director):
 		if game_director.get("active_boss") != null:
 			return "boss_guardian"
+	if is_instance_valid(quarry):
+		if quarry.has_method("is_boss_engaged") and bool(quarry.call("is_boss_engaged")):
+			return "boss_guardian"
 
 	if is_instance_valid(chapter_three) and bool(chapter_three.get("inside_city")):
 		if bool(chapter_three.get("chapter_completed")):
@@ -201,6 +209,9 @@ func desired_music() -> String:
 		return "lab"
 	if is_instance_valid(interior_system) and bool(interior_system.get("inside")):
 		return "interior"
+	if is_instance_valid(quarry) and quarry.has_method("is_player_in_quarry"):
+		if bool(quarry.call("is_player_in_quarry")):
+			return "quarry"
 	if is_instance_valid(whisperwood):
 		var in_wilds := false
 		if whisperwood.has_method("is_player_in_wilds"):

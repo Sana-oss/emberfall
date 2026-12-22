@@ -14,6 +14,7 @@ var interior
 var chapter_two
 var chapter_three
 var whisperwood
+var quarry
 var settings
 var audio
 
@@ -59,7 +60,10 @@ func check_scripts() -> bool:
 		"UI/InventoryUI",
 		"Systems/AudioManager",
 		"Systems/SettingsManager",
-		"World/WhisperwoodWilds"
+		"World/WhisperwoodWilds",
+		"World/WhitepeakQuarry",
+		"Enemies/FrostWisp",
+		"Enemies/QuarryGolem"
 	]
 
 	var success := true
@@ -120,6 +124,7 @@ func assemble() -> void:
 	create_chapter_two()
 	create_chapter_three()
 	create_whisperwood()
+	create_quarry()
 	create_settings()
 	create_audio()
 	create_hud()
@@ -311,6 +316,14 @@ func create_whisperwood() -> void:
 	whisperwood.combat_manager = combat
 
 
+func create_quarry() -> void:
+	quarry = make_scripted("World/WhitepeakQuarry", "WhitepeakQuarry", world)
+	quarry.z_index = -7
+	quarry.player = player
+	quarry.objects = objects
+	quarry.combat_manager = combat
+
+
 func create_settings() -> void:
 	settings = make_scripted("Systems/SettingsManager", "SettingsManager", world)
 	if director != null:
@@ -324,6 +337,7 @@ func create_audio() -> void:
 	audio.chapter_three = chapter_three
 	audio.interior_system = interior
 	audio.whisperwood = whisperwood
+	audio.quarry = quarry
 
 
 func create_hud() -> void:

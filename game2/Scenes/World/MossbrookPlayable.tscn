@@ -1,52 +1,53 @@
 [gd_scene format=4]
 
-[ext_resource type="Texture2D" path="res://Assets/Tilesets/grass.png" id="1_fg2kl"]
-[ext_resource type="Texture2D" path="res://Assets/Tilesets/road.png" id="2_y6586"]
-[ext_resource type="Texture2D" path="res://Assets/Tilesets/water.png" id="3_ek0gg"]
-[ext_resource type="Script" path="res://Scripts/World/WaterAnimation.gd" id="4_okder"]
-[ext_resource type="Texture2D" path="res://Assets/Environment/Props/bridge.png" id="5_3g7ow"]
-[ext_resource type="Texture2D" path="res://Assets/Environment/Buildings/player_house.png" id="6_u2shw"]
-[ext_resource type="Texture2D" path="res://Assets/Environment/Buildings/workshop.png" id="7_46sr6"]
-[ext_resource type="Texture2D" path="res://Assets/Environment/Buildings/research_house.png" id="8_o22vt"]
-[ext_resource type="Texture2D" path="res://Assets/Environment/Buildings/general_store.png" id="9_c1r34"]
-[ext_resource type="Texture2D" path="res://Assets/Environment/Trees/oak.png" id="10_xty51"]
-[ext_resource type="Texture2D" path="res://Assets/Environment/Trees/pine.png" id="11_b4nj4"]
-[ext_resource type="PackedScene" path="res://Scenes/Player/Player.tscn" id="12_whdwr"]
-[ext_resource type="Script" path="res://Scripts/Player/Player.gd" id="13_wkv7l"]
-[ext_resource type="PackedScene" path="res://Scenes/Buildings/PumpStation.tscn" id="14_wkyjn"]
-[ext_resource type="Script" path="res://Scripts/Buildings/PumpStation.gd" id="15_ul44f"]
-[ext_resource type="Script" path="res://Scripts/Systems/DayNightCycle.gd" id="16_bv1qc"]
-[ext_resource type="Script" path="res://Scripts/Systems/LightingManager.gd" id="17_1ltil"]
-[ext_resource type="Script" path="res://Scripts/Combat/CombatManager.gd" id="18_au8ee"]
-[ext_resource type="Script" path="res://Scripts/Companions/CompanionSystem.gd" id="19_mh1kr"]
-[ext_resource type="Script" path="res://Scripts/Systems/VillageRPG.gd" id="20_yithp"]
-[ext_resource type="Script" path="res://Scripts/Systems/GameDirector.gd" id="21_eb4la"]
-[ext_resource type="Script" path="res://Scripts/Interiors/InteriorSystem.gd" id="22_n08yb"]
-[ext_resource type="Script" path="res://Scripts/Chapter2/ChapterTwo.gd" id="23_611b7"]
-[ext_resource type="Script" path="res://Scripts/Chapter3/ChapterThree.gd" id="24_hifrd"]
-[ext_resource type="Script" path="res://Scripts/World/WhisperwoodWilds.gd" id="25_2xgoi"]
-[ext_resource type="Script" path="res://Scripts/Systems/SettingsManager.gd" id="26_wg5cs"]
-[ext_resource type="Script" path="res://Scripts/Systems/AudioManager.gd" id="27_qwbg0"]
-[ext_resource type="Script" path="res://Scripts/Systems/GameHUD.gd" id="28_5nfix"]
-[ext_resource type="Script" path="res://Scripts/UI/InventoryUI.gd" id="29_texej"]
-[ext_resource type="Script" path="res://Scripts/UI/CompanionHUD.gd" id="30_gl34i"]
+[ext_resource type="Texture2D" path="res://Assets/Tilesets/grass.png" id="1_y6586"]
+[ext_resource type="Texture2D" path="res://Assets/Tilesets/road.png" id="2_ek0gg"]
+[ext_resource type="Texture2D" path="res://Assets/Tilesets/water.png" id="3_okder"]
+[ext_resource type="Script" path="res://Scripts/World/WaterAnimation.gd" id="4_3g7ow"]
+[ext_resource type="Texture2D" path="res://Assets/Environment/Props/bridge.png" id="5_u2shw"]
+[ext_resource type="Texture2D" path="res://Assets/Environment/Buildings/player_house.png" id="6_46sr6"]
+[ext_resource type="Texture2D" path="res://Assets/Environment/Buildings/workshop.png" id="7_o22vt"]
+[ext_resource type="Texture2D" path="res://Assets/Environment/Buildings/research_house.png" id="8_c1r34"]
+[ext_resource type="Texture2D" path="res://Assets/Environment/Buildings/general_store.png" id="9_xty51"]
+[ext_resource type="Texture2D" path="res://Assets/Environment/Trees/oak.png" id="10_b4nj4"]
+[ext_resource type="Texture2D" path="res://Assets/Environment/Trees/pine.png" id="11_whdwr"]
+[ext_resource type="PackedScene" path="res://Scenes/Player/Player.tscn" id="12_wkv7l"]
+[ext_resource type="Script" path="res://Scripts/Player/Player.gd" id="13_wkyjn"]
+[ext_resource type="PackedScene" path="res://Scenes/Buildings/PumpStation.tscn" id="14_ul44f"]
+[ext_resource type="Script" path="res://Scripts/Buildings/PumpStation.gd" id="15_bv1qc"]
+[ext_resource type="Script" path="res://Scripts/Systems/DayNightCycle.gd" id="16_1ltil"]
+[ext_resource type="Script" path="res://Scripts/Systems/LightingManager.gd" id="17_au8ee"]
+[ext_resource type="Script" path="res://Scripts/Combat/CombatManager.gd" id="18_mh1kr"]
+[ext_resource type="Script" path="res://Scripts/Companions/CompanionSystem.gd" id="19_yithp"]
+[ext_resource type="Script" path="res://Scripts/Systems/VillageRPG.gd" id="20_eb4la"]
+[ext_resource type="Script" path="res://Scripts/Systems/GameDirector.gd" id="21_n08yb"]
+[ext_resource type="Script" path="res://Scripts/Interiors/InteriorSystem.gd" id="22_611b7"]
+[ext_resource type="Script" path="res://Scripts/Chapter2/ChapterTwo.gd" id="23_hifrd"]
+[ext_resource type="Script" path="res://Scripts/Chapter3/ChapterThree.gd" id="24_2xgoi"]
+[ext_resource type="Script" path="res://Scripts/World/WhisperwoodWilds.gd" id="25_wg5cs"]
+[ext_resource type="Script" path="res://Scripts/World/WhitepeakQuarry.gd" id="26_qwbg0"]
+[ext_resource type="Script" path="res://Scripts/Systems/SettingsManager.gd" id="27_5nfix"]
+[ext_resource type="Script" path="res://Scripts/Systems/AudioManager.gd" id="28_texej"]
+[ext_resource type="Script" path="res://Scripts/Systems/GameHUD.gd" id="29_gl34i"]
+[ext_resource type="Script" path="res://Scripts/UI/InventoryUI.gd" id="30_8bx1f"]
+[ext_resource type="Script" path="res://Scripts/UI/CompanionHUD.gd" id="31_sd11r"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vo7vf"]
-texture = ExtResource("1_fg2kl")
+texture = ExtResource("1_y6586")
 0:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_lduml"]
 sources/0 = SubResource("TileSetAtlasSource_vo7vf")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n6qlr"]
-texture = ExtResource("2_y6586")
+texture = ExtResource("2_ek0gg")
 0:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_6cfle"]
 sources/0 = SubResource("TileSetAtlasSource_n6qlr")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g210d"]
-texture = ExtResource("3_ek0gg")
+texture = ExtResource("3_okder")
 0:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_2u7rf"]
@@ -335,21 +336,21 @@ radius = 8.0
 radius = 8.0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jwcbb"]
-texture = ExtResource("1_fg2kl")
+texture = ExtResource("1_y6586")
 0:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_t8ssf"]
 sources/0 = SubResource("TileSetAtlasSource_jwcbb")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hyp7e"]
-texture = ExtResource("2_y6586")
+texture = ExtResource("2_ek0gg")
 0:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_67luc"]
 sources/0 = SubResource("TileSetAtlasSource_hyp7e")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2b06s"]
-texture = ExtResource("3_ek0gg")
+texture = ExtResource("3_okder")
 0:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_tfksd"]
@@ -597,12 +598,12 @@ z_index = -8
 texture_filter = 1
 tile_map_data = PackedByteArray("AAAAADgAAAAAAAAAAAABADgAAAAAAAAAAAACADgAAAAAAAAAAAADADgAAAAAAAAAAAAEADgAAAAAAAAAAAAFADgAAAAAAAAAAAAGADgAAAAAAAAAAAAHADgAAAAAAAAAAAAIADgAAAAAAAAAAAAJADgAAAAAAAAAAAAKADgAAAAAAAAAAAALADgAAAAAAAAAAAAMADgAAAAAAAAAAAANADgAAAAAAAAAAAAOADgAAAAAAAAAAAAPADgAAAAAAAAAAAAQADgAAAAAAAAAAAARADgAAAAAAAAAAAASADgAAAAAAAAAAAATADgAAAAAAAAAAAAUADgAAAAAAAAAAAAVADgAAAAAAAAAAAAWADgAAAAAAAAAAAAXADgAAAAAAAAAAAAYADgAAAAAAAAAAAAZADgAAAAAAAAAAAAaADgAAAAAAAAAAAAbADgAAAAAAAAAAAAcADgAAAAAAAAAAAAdADgAAAAAAAAAAAAeADgAAAAAAAAAAAAfADgAAAAAAAAAAAAgADgAAAAAAAAAAAAhADgAAAAAAAAAAAAiADgAAAAAAAAAAAAjADgAAAAAAAAAAAAkADgAAAAAAAAAAAAlADgAAAAAAAAAAAAmADgAAAAAAAAAAAAnADgAAAAAAAAAAAAoADgAAAAAAAAAAAApADgAAAAAAAAAAAAqADgAAAAAAAAAAAArADgAAAAAAAAAAAAsADgAAAAAAAAAAAAtADgAAAAAAAAAAAAuADgAAAAAAAAAAAAvADgAAAAAAAAAAAAwADgAAAAAAAAAAAAxADgAAAAAAAAAAAAyADgAAAAAAAAAAAAzADgAAAAAAAAAAAA0ADgAAAAAAAAAAAA1ADgAAAAAAAAAAAA2ADgAAAAAAAAAAAA3ADgAAAAAAAAAAAA4ADgAAAAAAAAAAAA5ADgAAAAAAAAAAAA6ADgAAAAAAAAAAAA7ADgAAAAAAAAAAAA8ADgAAAAAAAAAAAA9ADgAAAAAAAAAAAA+ADgAAAAAAAAAAAA/ADgAAAAAAAAAAABAADgAAAAAAAAAAABBADgAAAAAAAAAAABCADgAAAAAAAAAAABDADgAAAAAAAAAAABEADgAAAAAAAAAAABFADgAAAAAAAAAAABGADgAAAAAAAAAAABHADgAAAAAAAAAAABIADgAAAAAAAAAAABJADgAAAAAAAAAAABKADgAAAAAAAAAAABLADgAAAAAAAAAAABMADgAAAAAAAAAAABNADgAAAAAAAAAAABOADgAAAAAAAAAAABPADgAAAAAAAAAAABQADgAAAAAAAAAAABRADgAAAAAAAAAAABSADgAAAAAAAAAAABTADgAAAAAAAAAAABUADgAAAAAAAAAAABVADgAAAAAAAAAAABWADgAAAAAAAAAAABXADgAAAAAAAAAAABYADgAAAAAAAAAAABZADgAAAAAAAAAAABaADgAAAAAAAAAAABbADgAAAAAAAAAAABcADgAAAAAAAAAAABdADgAAAAAAAAAAABeADgAAAAAAAAAAABfADgAAAAAAAAAAABgADgAAAAAAAAAAABhADgAAAAAAAAAAABiADgAAAAAAAAAAABjADgAAAAAAAAAAAAAADkAAAAAAAAAAAABADkAAAAAAAAAAAACADkAAAAAAAAAAAADADkAAAAAAAAAAAAEADkAAAAAAAAAAAAFADkAAAAAAAAAAAAGADkAAAAAAAAAAAAHADkAAAAAAAAAAAAIADkAAAAAAAAAAAAJADkAAAAAAAAAAAAKADkAAAAAAAAAAAALADkAAAAAAAAAAAAMADkAAAAAAAAAAAANADkAAAAAAAAAAAAOADkAAAAAAAAAAAAPADkAAAAAAAAAAAAQADkAAAAAAAAAAAARADkAAAAAAAAAAAASADkAAAAAAAAAAAATADkAAAAAAAAAAAAUADkAAAAAAAAAAAAVADkAAAAAAAAAAAAWADkAAAAAAAAAAAAXADkAAAAAAAAAAAAYADkAAAAAAAAAAAAZADkAAAAAAAAAAAAaADkAAAAAAAAAAAAbADkAAAAAAAAAAAAcADkAAAAAAAAAAAAdADkAAAAAAAAAAAAeADkAAAAAAAAAAAAfADkAAAAAAAAAAAAgADkAAAAAAAAAAAAhADkAAAAAAAAAAAAiADkAAAAAAAAAAAAjADkAAAAAAAAAAAAkADkAAAAAAAAAAAAlADkAAAAAAAAAAAAmADkAAAAAAAAAAAAnADkAAAAAAAAAAAAoADkAAAAAAAAAAAApADkAAAAAAAAAAAAqADkAAAAAAAAAAAArADkAAAAAAAAAAAAsADkAAAAAAAAAAAAtADkAAAAAAAAAAAAuADkAAAAAAAAAAAAvADkAAAAAAAAAAAAwADkAAAAAAAAAAAAxADkAAAAAAAAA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")
 tile_set = SubResource("TileSet_2u7rf")
-script = ExtResource("4_okder")
+script = ExtResource("4_3g7ow")
 
 [node name="WoodenBridge" type="Sprite2D" parent="." unique_id=1461538254]
 z_index = -7
 position = Vector2(808, 928)
-texture = ExtResource("5_3g7ow")
+texture = ExtResource("5_u2shw")
 
 [node name="RiverLeft" type="StaticBody2D" parent="." unique_id=99422985]
 position = Vector2(380, 928)
@@ -663,7 +664,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/PlayerHouse" unique_id=1649142296]
 texture_filter = 1
 position = Vector2(0, -48)
-texture = ExtResource("6_u2shw")
+texture = ExtResource("6_46sr6")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/PlayerHouse" unique_id=1976700442]
 position = Vector2(0, -30)
@@ -676,7 +677,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/MechanicWorkshop" unique_id=1127837105]
 texture_filter = 1
 position = Vector2(0, -48)
-texture = ExtResource("7_46sr6")
+texture = ExtResource("7_o22vt")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/MechanicWorkshop" unique_id=1286518820]
 position = Vector2(0, -30)
@@ -689,7 +690,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/VillageHouseA" unique_id=1335397675]
 texture_filter = 1
 position = Vector2(0, -48)
-texture = ExtResource("8_o22vt")
+texture = ExtResource("8_c1r34")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/VillageHouseA" unique_id=394694646]
 position = Vector2(0, -30)
@@ -702,7 +703,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/VillageHouseB" unique_id=862846137]
 texture_filter = 1
 position = Vector2(0, -48)
-texture = ExtResource("9_c1r34")
+texture = ExtResource("9_xty51")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/VillageHouseB" unique_id=320893183]
 position = Vector2(0, -30)
@@ -718,7 +719,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_00" unique_id=163782306]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_00" unique_id=1178785313]
 position = Vector2(0, -4)
@@ -731,7 +732,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_01" unique_id=524955659]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_01" unique_id=924996517]
 position = Vector2(0, -4)
@@ -744,7 +745,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_02" unique_id=906969529]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_02" unique_id=81894504]
 position = Vector2(0, -4)
@@ -757,7 +758,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_03" unique_id=481322652]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_03" unique_id=86540309]
 position = Vector2(0, -4)
@@ -770,7 +771,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_04" unique_id=941086007]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_04" unique_id=1574986141]
 position = Vector2(0, -4)
@@ -783,7 +784,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_05" unique_id=867748968]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_05" unique_id=231106095]
 position = Vector2(0, -4)
@@ -796,7 +797,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_06" unique_id=1971127719]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_06" unique_id=1668886809]
 position = Vector2(0, -4)
@@ -809,7 +810,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_07" unique_id=710273723]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_07" unique_id=2014958739]
 position = Vector2(0, -4)
@@ -822,7 +823,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_08" unique_id=223603676]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_08" unique_id=2050109292]
 position = Vector2(0, -4)
@@ -835,7 +836,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_09" unique_id=813517601]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_09" unique_id=39307958]
 position = Vector2(0, -4)
@@ -848,7 +849,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_10" unique_id=2030495153]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_10" unique_id=837549352]
 position = Vector2(0, -4)
@@ -861,7 +862,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_11" unique_id=1889708680]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_11" unique_id=1074180410]
 position = Vector2(0, -4)
@@ -874,7 +875,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_12" unique_id=1656124718]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_12" unique_id=381527436]
 position = Vector2(0, -4)
@@ -887,7 +888,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_13" unique_id=292184255]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_13" unique_id=1042713506]
 position = Vector2(0, -4)
@@ -900,7 +901,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_14" unique_id=350169937]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_14" unique_id=847061123]
 position = Vector2(0, -4)
@@ -913,7 +914,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_15" unique_id=1814261407]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_15" unique_id=2008426525]
 position = Vector2(0, -4)
@@ -926,7 +927,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_16" unique_id=27867651]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_16" unique_id=1443141188]
 position = Vector2(0, -4)
@@ -939,7 +940,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_17" unique_id=1198410729]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_17" unique_id=1646264492]
 position = Vector2(0, -4)
@@ -952,7 +953,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_18" unique_id=816316987]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_18" unique_id=915679202]
 position = Vector2(0, -4)
@@ -965,7 +966,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_19" unique_id=1659812794]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_19" unique_id=476202076]
 position = Vector2(0, -4)
@@ -978,7 +979,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_20" unique_id=96768927]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_20" unique_id=516303637]
 position = Vector2(0, -4)
@@ -991,7 +992,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_21" unique_id=37833296]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_21" unique_id=307052512]
 position = Vector2(0, -4)
@@ -1004,7 +1005,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_22" unique_id=1774532376]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_22" unique_id=1707027652]
 position = Vector2(0, -4)
@@ -1017,7 +1018,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_23" unique_id=797459533]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_23" unique_id=157429773]
 position = Vector2(0, -4)
@@ -1030,7 +1031,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_24" unique_id=162976960]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_24" unique_id=2147307133]
 position = Vector2(0, -4)
@@ -1043,7 +1044,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_25" unique_id=1196312297]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_25" unique_id=846922636]
 position = Vector2(0, -4)
@@ -1056,7 +1057,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_26" unique_id=953911131]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_26" unique_id=1555626166]
 position = Vector2(0, -4)
@@ -1069,7 +1070,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_27" unique_id=1467369824]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_27" unique_id=1194442583]
 position = Vector2(0, -4)
@@ -1082,7 +1083,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_28" unique_id=1249059739]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_28" unique_id=781972058]
 position = Vector2(0, -4)
@@ -1095,7 +1096,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_29" unique_id=1914572599]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_29" unique_id=1989265667]
 position = Vector2(0, -4)
@@ -1108,7 +1109,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_30" unique_id=1725735333]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_30" unique_id=1051760364]
 position = Vector2(0, -4)
@@ -1121,7 +1122,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_31" unique_id=1572368270]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_31" unique_id=1361002814]
 position = Vector2(0, -4)
@@ -1134,7 +1135,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_32" unique_id=762139098]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_32" unique_id=841562109]
 position = Vector2(0, -4)
@@ -1147,7 +1148,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_33" unique_id=303084538]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_33" unique_id=585291484]
 position = Vector2(0, -4)
@@ -1160,7 +1161,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_34" unique_id=1421302634]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_34" unique_id=1203412471]
 position = Vector2(0, -4)
@@ -1173,7 +1174,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_35" unique_id=177492655]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_35" unique_id=1058448925]
 position = Vector2(0, -4)
@@ -1186,7 +1187,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_36" unique_id=2045501006]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_36" unique_id=1762337888]
 position = Vector2(0, -4)
@@ -1199,7 +1200,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_37" unique_id=523424830]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_37" unique_id=1469834695]
 position = Vector2(0, -4)
@@ -1212,7 +1213,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_38" unique_id=708028766]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_38" unique_id=125940781]
 position = Vector2(0, -4)
@@ -1225,7 +1226,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_39" unique_id=268067696]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_39" unique_id=1506327646]
 position = Vector2(0, -4)
@@ -1238,7 +1239,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_40" unique_id=1549630533]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_40" unique_id=1506442494]
 position = Vector2(0, -4)
@@ -1251,7 +1252,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_41" unique_id=229999933]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_41" unique_id=1182153313]
 position = Vector2(0, -4)
@@ -1264,7 +1265,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_42" unique_id=1340722389]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_42" unique_id=613822816]
 position = Vector2(0, -4)
@@ -1277,7 +1278,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_43" unique_id=2138065226]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_43" unique_id=1353573330]
 position = Vector2(0, -4)
@@ -1290,7 +1291,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_44" unique_id=502478098]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_44" unique_id=1365129259]
 position = Vector2(0, -4)
@@ -1303,7 +1304,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_45" unique_id=1205225659]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_45" unique_id=1377665449]
 position = Vector2(0, -4)
@@ -1316,7 +1317,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_46" unique_id=199843681]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_46" unique_id=2122113075]
 position = Vector2(0, -4)
@@ -1329,7 +1330,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_47" unique_id=823189172]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_47" unique_id=727359379]
 position = Vector2(0, -4)
@@ -1342,7 +1343,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_48" unique_id=1467456645]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_48" unique_id=278092281]
 position = Vector2(0, -4)
@@ -1355,7 +1356,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_50" unique_id=972502455]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_50" unique_id=1597934260]
 position = Vector2(0, -4)
@@ -1368,7 +1369,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_52" unique_id=112270511]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_52" unique_id=1443269869]
 position = Vector2(0, -4)
@@ -1381,7 +1382,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_53" unique_id=711101180]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_53" unique_id=1475510292]
 position = Vector2(0, -4)
@@ -1394,7 +1395,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_54" unique_id=58091492]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_54" unique_id=877622608]
 position = Vector2(0, -4)
@@ -1407,7 +1408,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_55" unique_id=1985065214]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_55" unique_id=1767964231]
 position = Vector2(0, -4)
@@ -1420,7 +1421,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_56" unique_id=979738473]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_56" unique_id=1781181917]
 position = Vector2(0, -4)
@@ -1433,7 +1434,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_57" unique_id=806786569]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_57" unique_id=749600506]
 position = Vector2(0, -4)
@@ -1446,7 +1447,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_58" unique_id=1233678167]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_58" unique_id=2067370092]
 position = Vector2(0, -4)
@@ -1459,7 +1460,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_59" unique_id=1350907588]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_59" unique_id=79657047]
 position = Vector2(0, -4)
@@ -1472,7 +1473,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_60" unique_id=808982911]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_60" unique_id=1897968231]
 position = Vector2(0, -4)
@@ -1485,7 +1486,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_61" unique_id=1753149743]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_61" unique_id=1180921685]
 position = Vector2(0, -4)
@@ -1498,7 +1499,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_62" unique_id=661450855]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_62" unique_id=582987719]
 position = Vector2(0, -4)
@@ -1511,7 +1512,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_63" unique_id=902027839]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_63" unique_id=104192272]
 position = Vector2(0, -4)
@@ -1524,7 +1525,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_64" unique_id=319537293]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_64" unique_id=502152069]
 position = Vector2(0, -4)
@@ -1537,7 +1538,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_65" unique_id=531399299]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_65" unique_id=1092027422]
 position = Vector2(0, -4)
@@ -1550,7 +1551,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_66" unique_id=670174337]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_66" unique_id=1459779806]
 position = Vector2(0, -4)
@@ -1563,7 +1564,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_67" unique_id=50450037]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_67" unique_id=356744917]
 position = Vector2(0, -4)
@@ -1576,7 +1577,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_68" unique_id=374253956]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_68" unique_id=1453575661]
 position = Vector2(0, -4)
@@ -1589,7 +1590,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_69" unique_id=1047512246]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_69" unique_id=2114706632]
 position = Vector2(0, -4)
@@ -1602,7 +1603,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_70" unique_id=2005434669]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_70" unique_id=2107361495]
 position = Vector2(0, -4)
@@ -1615,7 +1616,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_71" unique_id=486194269]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_71" unique_id=648401322]
 position = Vector2(0, -4)
@@ -1628,7 +1629,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_72" unique_id=1704587314]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_72" unique_id=1519843534]
 position = Vector2(0, -4)
@@ -1641,7 +1642,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_73" unique_id=1998974301]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_73" unique_id=558059609]
 position = Vector2(0, -4)
@@ -1654,7 +1655,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_74" unique_id=1094263673]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_74" unique_id=260240005]
 position = Vector2(0, -4)
@@ -1667,7 +1668,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_75" unique_id=585957612]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_75" unique_id=1230528907]
 position = Vector2(0, -4)
@@ -1680,7 +1681,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_76" unique_id=826041477]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_76" unique_id=536094352]
 position = Vector2(0, -4)
@@ -1693,7 +1694,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_77" unique_id=1085499207]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_77" unique_id=1363772554]
 position = Vector2(0, -4)
@@ -1706,7 +1707,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_78" unique_id=1469235150]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_78" unique_id=1464661792]
 position = Vector2(0, -4)
@@ -1719,7 +1720,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_79" unique_id=485682427]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_79" unique_id=2084706753]
 position = Vector2(0, -4)
@@ -1732,7 +1733,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_80" unique_id=315043151]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_80" unique_id=339935838]
 position = Vector2(0, -4)
@@ -1745,7 +1746,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_81" unique_id=1164971784]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_81" unique_id=690788239]
 position = Vector2(0, -4)
@@ -1758,7 +1759,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_82" unique_id=1547005426]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_82" unique_id=36728145]
 position = Vector2(0, -4)
@@ -1771,7 +1772,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_83" unique_id=752235934]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_83" unique_id=1642224396]
 position = Vector2(0, -4)
@@ -1784,19 +1785,19 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Objects/Trees/Tree_84" unique_id=1788679290]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Objects/Trees/Tree_84" unique_id=1496940500]
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_5uaah")
 
-[node name="Player" type="CharacterBody2D" parent="Objects" unique_id=728138549 instance=ExtResource("12_whdwr")]
+[node name="Player" type="CharacterBody2D" parent="Objects" unique_id=1043737730 instance=ExtResource("12_wkv7l")]
 position = Vector2(800, 608)
-script = ExtResource("13_wkv7l")
+script = ExtResource("13_wkyjn")
 
-[node name="PumpStation" type="StaticBody2D" parent="Objects" unique_id=783446978 node_paths=PackedStringArray("player") instance=ExtResource("14_wkyjn")]
+[node name="PumpStation" type="StaticBody2D" parent="Objects" unique_id=815441126 node_paths=PackedStringArray("player") instance=ExtResource("14_ul44f")]
 position = Vector2(808, 288)
-script = ExtResource("15_ul44f")
+script = ExtResource("15_bv1qc")
 player = NodePath("../Player")
 
 [node name="Whisperwood" type="Node2D" parent="." unique_id=769116997]
@@ -1873,7 +1874,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_00" unique_id=1699084628]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_00" unique_id=654292857]
 position = Vector2(0, -4)
@@ -1886,7 +1887,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_01" unique_id=776929394]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_01" unique_id=1402850810]
 position = Vector2(0, -4)
@@ -1899,7 +1900,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_02" unique_id=1801991248]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_02" unique_id=502383757]
 position = Vector2(0, -4)
@@ -1912,7 +1913,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_03" unique_id=785393178]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_03" unique_id=1467357578]
 position = Vector2(0, -4)
@@ -1925,7 +1926,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_04" unique_id=2034154125]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_04" unique_id=760130154]
 position = Vector2(0, -4)
@@ -1938,7 +1939,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_05" unique_id=2109782075]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_05" unique_id=463537645]
 position = Vector2(0, -4)
@@ -1951,7 +1952,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_06" unique_id=1471801893]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_06" unique_id=221829713]
 position = Vector2(0, -4)
@@ -1964,7 +1965,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_07" unique_id=1071778010]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_07" unique_id=774580971]
 position = Vector2(0, -4)
@@ -1977,7 +1978,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_08" unique_id=448162630]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_08" unique_id=589598928]
 position = Vector2(0, -4)
@@ -1990,7 +1991,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_09" unique_id=1305124814]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_09" unique_id=1349042831]
 position = Vector2(0, -4)
@@ -2003,7 +2004,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_10" unique_id=352842706]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_10" unique_id=1729868737]
 position = Vector2(0, -4)
@@ -2016,7 +2017,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_11" unique_id=1157341794]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_11" unique_id=288070826]
 position = Vector2(0, -4)
@@ -2029,7 +2030,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_12" unique_id=2130590196]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_12" unique_id=1739313400]
 position = Vector2(0, -4)
@@ -2042,7 +2043,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_13" unique_id=146043611]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_13" unique_id=1613269633]
 position = Vector2(0, -4)
@@ -2055,7 +2056,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_14" unique_id=1437774077]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_14" unique_id=1774364063]
 position = Vector2(0, -4)
@@ -2068,7 +2069,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_15" unique_id=1003464052]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_15" unique_id=1744108774]
 position = Vector2(0, -4)
@@ -2081,7 +2082,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_16" unique_id=1217673770]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_16" unique_id=217104586]
 position = Vector2(0, -4)
@@ -2094,7 +2095,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_17" unique_id=1811516493]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_17" unique_id=1562547345]
 position = Vector2(0, -4)
@@ -2107,7 +2108,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_18" unique_id=43462365]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_18" unique_id=1710138854]
 position = Vector2(0, -4)
@@ -2120,7 +2121,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_19" unique_id=77412793]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_19" unique_id=1758761622]
 position = Vector2(0, -4)
@@ -2133,7 +2134,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_20" unique_id=955378807]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_20" unique_id=1977314964]
 position = Vector2(0, -4)
@@ -2146,7 +2147,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_21" unique_id=99807290]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_21" unique_id=772705038]
 position = Vector2(0, -4)
@@ -2159,7 +2160,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_22" unique_id=318477076]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_22" unique_id=1936584057]
 position = Vector2(0, -4)
@@ -2172,7 +2173,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_23" unique_id=1411107047]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_23" unique_id=2088370232]
 position = Vector2(0, -4)
@@ -2185,7 +2186,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_24" unique_id=1192410466]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_24" unique_id=496209053]
 position = Vector2(0, -4)
@@ -2198,7 +2199,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_25" unique_id=1172096072]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_25" unique_id=735040095]
 position = Vector2(0, -4)
@@ -2211,7 +2212,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_26" unique_id=765838681]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_26" unique_id=180091650]
 position = Vector2(0, -4)
@@ -2224,7 +2225,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_27" unique_id=1451637366]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_27" unique_id=2018016254]
 position = Vector2(0, -4)
@@ -2237,7 +2238,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_28" unique_id=226594917]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_28" unique_id=1005531909]
 position = Vector2(0, -4)
@@ -2250,7 +2251,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_29" unique_id=340941259]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_29" unique_id=1944718316]
 position = Vector2(0, -4)
@@ -2263,7 +2264,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_30" unique_id=1036665104]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_30" unique_id=2139046649]
 position = Vector2(0, -4)
@@ -2276,7 +2277,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_31" unique_id=1373482281]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_31" unique_id=1619985165]
 position = Vector2(0, -4)
@@ -2289,7 +2290,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_32" unique_id=406028941]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_32" unique_id=280605085]
 position = Vector2(0, -4)
@@ -2302,7 +2303,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_33" unique_id=568688087]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_33" unique_id=589801884]
 position = Vector2(0, -4)
@@ -2315,7 +2316,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_34" unique_id=1969088210]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_34" unique_id=1600530892]
 position = Vector2(0, -4)
@@ -2328,7 +2329,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_35" unique_id=189148779]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_35" unique_id=1034003295]
 position = Vector2(0, -4)
@@ -2341,7 +2342,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_36" unique_id=880505356]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_36" unique_id=1237787946]
 position = Vector2(0, -4)
@@ -2354,7 +2355,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_37" unique_id=1680281926]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_37" unique_id=1285323323]
 position = Vector2(0, -4)
@@ -2367,7 +2368,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_38" unique_id=1258701212]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_38" unique_id=1670196617]
 position = Vector2(0, -4)
@@ -2380,7 +2381,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_39" unique_id=1720229785]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_39" unique_id=2118228718]
 position = Vector2(0, -4)
@@ -2393,7 +2394,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_40" unique_id=593880856]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_40" unique_id=141163245]
 position = Vector2(0, -4)
@@ -2406,7 +2407,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_41" unique_id=897770225]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_41" unique_id=302324962]
 position = Vector2(0, -4)
@@ -2419,7 +2420,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_42" unique_id=12149685]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_42" unique_id=897600978]
 position = Vector2(0, -4)
@@ -2432,7 +2433,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_43" unique_id=1078965777]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_43" unique_id=1314562902]
 position = Vector2(0, -4)
@@ -2445,7 +2446,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_44" unique_id=562238808]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_44" unique_id=235304532]
 position = Vector2(0, -4)
@@ -2458,7 +2459,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_45" unique_id=553241980]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_45" unique_id=476237301]
 position = Vector2(0, -4)
@@ -2471,7 +2472,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_46" unique_id=998376314]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_46" unique_id=52276733]
 position = Vector2(0, -4)
@@ -2484,7 +2485,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_47" unique_id=638610408]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_47" unique_id=497189548]
 position = Vector2(0, -4)
@@ -2497,7 +2498,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_48" unique_id=61456642]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_48" unique_id=1636061041]
 position = Vector2(0, -4)
@@ -2510,7 +2511,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_49" unique_id=394719505]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_49" unique_id=821049886]
 position = Vector2(0, -4)
@@ -2523,7 +2524,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_50" unique_id=1841030034]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_50" unique_id=1486571489]
 position = Vector2(0, -4)
@@ -2536,7 +2537,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_51" unique_id=896310281]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_51" unique_id=1361885874]
 position = Vector2(0, -4)
@@ -2549,7 +2550,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_52" unique_id=713991658]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_52" unique_id=809987490]
 position = Vector2(0, -4)
@@ -2562,7 +2563,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_53" unique_id=1781400871]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_53" unique_id=94722251]
 position = Vector2(0, -4)
@@ -2575,7 +2576,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_54" unique_id=2145044705]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_54" unique_id=855947996]
 position = Vector2(0, -4)
@@ -2588,7 +2589,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_55" unique_id=1763062388]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_55" unique_id=77446724]
 position = Vector2(0, -4)
@@ -2601,7 +2602,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_56" unique_id=1616966480]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_56" unique_id=1235079847]
 position = Vector2(0, -4)
@@ -2614,7 +2615,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_57" unique_id=843240367]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_57" unique_id=1886888785]
 position = Vector2(0, -4)
@@ -2627,7 +2628,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_58" unique_id=791724028]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_58" unique_id=1066806842]
 position = Vector2(0, -4)
@@ -2640,7 +2641,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_59" unique_id=640674403]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_59" unique_id=529995720]
 position = Vector2(0, -4)
@@ -2653,7 +2654,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_60" unique_id=1900035205]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_60" unique_id=248992273]
 position = Vector2(0, -4)
@@ -2666,7 +2667,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_61" unique_id=2095904349]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_61" unique_id=428509602]
 position = Vector2(0, -4)
@@ -2679,7 +2680,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_62" unique_id=1073731888]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_62" unique_id=73981043]
 position = Vector2(0, -4)
@@ -2692,7 +2693,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_63" unique_id=154356977]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_63" unique_id=1003113954]
 position = Vector2(0, -4)
@@ -2705,7 +2706,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_64" unique_id=1798938966]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_64" unique_id=698045001]
 position = Vector2(0, -4)
@@ -2718,7 +2719,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_65" unique_id=95235140]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_65" unique_id=1557338244]
 position = Vector2(0, -4)
@@ -2731,7 +2732,7 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_66" unique_id=246869500]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("10_xty51")
+texture = ExtResource("10_b4nj4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_66" unique_id=1180108953]
 position = Vector2(0, -4)
@@ -2744,39 +2745,39 @@ collision_mask = 0
 [node name="Sprite2D" type="Sprite2D" parent="Whisperwood/WildsTrees/Tree_67" unique_id=1320789887]
 texture_filter = 1
 position = Vector2(0, -22)
-texture = ExtResource("11_b4nj4")
+texture = ExtResource("11_whdwr")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Whisperwood/WildsTrees/Tree_67" unique_id=2044692950]
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_maia1")
 
-[node name="DayNightCycle" type="CanvasModulate" parent="." unique_id=1451816605]
-script = ExtResource("16_bv1qc")
+[node name="DayNightCycle" type="CanvasModulate" parent="." unique_id=693580631]
+script = ExtResource("16_1ltil")
 
-[node name="LightingManager" type="Node2D" parent="." unique_id=899694077 node_paths=PackedStringArray("objects", "day_night_cycle")]
-script = ExtResource("17_1ltil")
+[node name="LightingManager" type="Node2D" parent="." unique_id=699006446 node_paths=PackedStringArray("objects", "day_night_cycle")]
+script = ExtResource("17_au8ee")
 objects = NodePath("../Objects")
 day_night_cycle = NodePath("../DayNightCycle")
 
-[node name="CombatManager" type="Node2D" parent="." unique_id=186328201 node_paths=PackedStringArray("player", "objects")]
-script = ExtResource("18_au8ee")
+[node name="CombatManager" type="Node2D" parent="." unique_id=832016573 node_paths=PackedStringArray("player", "objects")]
+script = ExtResource("18_mh1kr")
 player = NodePath("../Objects/Player")
 objects = NodePath("../Objects")
 
-[node name="CompanionSystem" type="Node2D" parent="." unique_id=1481919030 node_paths=PackedStringArray("player", "objects", "combat_manager")]
-script = ExtResource("19_mh1kr")
-player = NodePath("../Objects/Player")
-objects = NodePath("../Objects")
-combat_manager = NodePath("../CombatManager")
-
-[node name="VillageRPG" type="Node2D" parent="." unique_id=410005630 node_paths=PackedStringArray("player", "objects", "combat_manager")]
-script = ExtResource("20_yithp")
+[node name="CompanionSystem" type="Node2D" parent="." unique_id=77607362 node_paths=PackedStringArray("player", "objects", "combat_manager")]
+script = ExtResource("19_yithp")
 player = NodePath("../Objects/Player")
 objects = NodePath("../Objects")
 combat_manager = NodePath("../CombatManager")
 
-[node name="GameDirector" type="Node2D" parent="." unique_id=1550237251 node_paths=PackedStringArray("player", "objects", "combat_manager", "village_rpg", "pump_station", "day_night", "settings_manager")]
-script = ExtResource("21_eb4la")
+[node name="VillageRPG" type="Node2D" parent="." unique_id=1079397366 node_paths=PackedStringArray("player", "objects", "combat_manager")]
+script = ExtResource("20_eb4la")
+player = NodePath("../Objects/Player")
+objects = NodePath("../Objects")
+combat_manager = NodePath("../CombatManager")
+
+[node name="GameDirector" type="Node2D" parent="." unique_id=687874899 node_paths=PackedStringArray("player", "objects", "combat_manager", "village_rpg", "pump_station", "day_night", "settings_manager")]
+script = ExtResource("21_n08yb")
 player = NodePath("../Objects/Player")
 objects = NodePath("../Objects")
 combat_manager = NodePath("../CombatManager")
@@ -2785,25 +2786,25 @@ pump_station = NodePath("../Objects/PumpStation")
 day_night = NodePath("../DayNightCycle")
 settings_manager = NodePath("../SettingsManager")
 
-[node name="InteriorSystem" type="Node2D" parent="." unique_id=2043518046 node_paths=PackedStringArray("player", "combat_manager", "day_night", "game_director")]
-script = ExtResource("22_n08yb")
+[node name="InteriorSystem" type="Node2D" parent="." unique_id=966210043 node_paths=PackedStringArray("player", "combat_manager", "day_night", "game_director")]
+script = ExtResource("22_611b7")
 player = NodePath("../Objects/Player")
 combat_manager = NodePath("../CombatManager")
 day_night = NodePath("../DayNightCycle")
 game_director = NodePath("../GameDirector")
 
-[node name="ChapterTwo" type="Node2D" parent="." unique_id=1435745340 node_paths=PackedStringArray("player", "objects", "companion_system", "combat_manager", "game_director")]
+[node name="ChapterTwo" type="Node2D" parent="." unique_id=1466931810 node_paths=PackedStringArray("player", "objects", "companion_system", "combat_manager", "game_director")]
 z_index = -1
-script = ExtResource("23_611b7")
+script = ExtResource("23_hifrd")
 player = NodePath("../Objects/Player")
 objects = NodePath("../Objects")
 companion_system = NodePath("../CompanionSystem")
 combat_manager = NodePath("../CombatManager")
 game_director = NodePath("../GameDirector")
 
-[node name="ChapterThree" type="Node2D" parent="." unique_id=1326907203 node_paths=PackedStringArray("player", "objects", "companion_system", "combat_manager", "day_night", "chapter_two")]
+[node name="ChapterThree" type="Node2D" parent="." unique_id=824052601 node_paths=PackedStringArray("player", "objects", "companion_system", "combat_manager", "day_night", "chapter_two")]
 z_index = -1
-script = ExtResource("24_hifrd")
+script = ExtResource("24_2xgoi")
 player = NodePath("../Objects/Player")
 objects = NodePath("../Objects")
 companion_system = NodePath("../CompanionSystem")
@@ -2811,51 +2812,59 @@ combat_manager = NodePath("../CombatManager")
 day_night = NodePath("../DayNightCycle")
 chapter_two = NodePath("../ChapterTwo")
 
-[node name="WhisperwoodWilds" type="Node2D" parent="." unique_id=1596828008 node_paths=PackedStringArray("player", "objects", "combat_manager")]
+[node name="WhisperwoodWilds" type="Node2D" parent="." unique_id=1283355532 node_paths=PackedStringArray("player", "objects", "combat_manager")]
 z_index = -7
-script = ExtResource("25_2xgoi")
+script = ExtResource("25_wg5cs")
 player = NodePath("../Objects/Player")
 objects = NodePath("../Objects")
 combat_manager = NodePath("../CombatManager")
 
-[node name="SettingsManager" type="Node" parent="." unique_id=153354392]
-script = ExtResource("26_wg5cs")
+[node name="WhitepeakQuarry" type="Node2D" parent="." unique_id=1240728453 node_paths=PackedStringArray("player", "objects", "combat_manager")]
+z_index = -7
+script = ExtResource("26_qwbg0")
+player = NodePath("../Objects/Player")
+objects = NodePath("../Objects")
+combat_manager = NodePath("../CombatManager")
 
-[node name="AudioManager" type="Node" parent="." unique_id=597659390 node_paths=PackedStringArray("game_director", "chapter_two", "chapter_three", "interior_system", "whisperwood")]
-script = ExtResource("27_qwbg0")
+[node name="SettingsManager" type="Node" parent="." unique_id=1190396510]
+script = ExtResource("27_5nfix")
+
+[node name="AudioManager" type="Node" parent="." unique_id=1693718513 node_paths=PackedStringArray("game_director", "chapter_two", "chapter_three", "interior_system", "whisperwood", "quarry")]
+script = ExtResource("28_texej")
 game_director = NodePath("../GameDirector")
 chapter_two = NodePath("../ChapterTwo")
 chapter_three = NodePath("../ChapterThree")
 interior_system = NodePath("../InteriorSystem")
 whisperwood = NodePath("../WhisperwoodWilds")
+quarry = NodePath("../WhitepeakQuarry")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1153074384]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1300545179]
 layer = 10
 
-[node name="Interface" type="Control" parent="HUD" unique_id=144787576 node_paths=PackedStringArray("player", "day_night_cycle", "pump_station", "combat_manager")]
+[node name="Interface" type="Control" parent="HUD" unique_id=442420462 node_paths=PackedStringArray("player", "day_night_cycle", "pump_station", "combat_manager")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("28_5nfix")
+script = ExtResource("29_gl34i")
 player = NodePath("../../Objects/Player")
 day_night_cycle = NodePath("../../DayNightCycle")
 pump_station = NodePath("../../Objects/PumpStation")
 combat_manager = NodePath("../../CombatManager")
 
-[node name="Inventory" type="Control" parent="HUD" unique_id=1725086344 node_paths=PackedStringArray("combat_manager")]
+[node name="Inventory" type="Control" parent="HUD" unique_id=2108399515 node_paths=PackedStringArray("combat_manager")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("29_texej")
+script = ExtResource("30_8bx1f")
 combat_manager = NodePath("../../CombatManager")
 
-[node name="CompanionHUD" type="Control" parent="HUD" unique_id=117822405 node_paths=PackedStringArray("companion_system", "player")]
+[node name="CompanionHUD" type="Control" parent="HUD" unique_id=1723470488 node_paths=PackedStringArray("companion_system", "player")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("30_gl34i")
+script = ExtResource("31_sd11r")
 companion_system = NodePath("../../CompanionSystem")
 player = NodePath("../../Objects/Player")

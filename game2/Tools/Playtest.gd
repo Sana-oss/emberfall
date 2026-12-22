@@ -129,7 +129,7 @@ func run() -> void:
 	# 3. Kill a doorstep slime with a real SPACE press
 	var doorstep = null
 	for e in get_nodes_in_group("enemies"):
-		if is_instance_valid(e) and not bool(e.get("is_king")) and e.global_position.x < 1600.0 and e.global_position.y > 700.0 and e.global_position.y < 890.0 and not bool(e.get("dead")):
+		if is_instance_valid(e) and e.get("is_king") != true and e.global_position.x < 1600.0 and e.global_position.y > 700.0 and e.global_position.y < 890.0 and not bool(e.get("dead")):
 			doorstep = e
 			break
 	check(doorstep != null, "Doorstep slime available to fight")
@@ -160,7 +160,7 @@ func run() -> void:
 	# 5. Kill a wild slime in real time (hold SPACE auto-attack)
 	var wild_target = null
 	for e in get_nodes_in_group("enemies"):
-		if is_instance_valid(e) and not bool(e.get("is_king")) and e.global_position.x >= 1600.0 and int(e.get("max_health")) == 2 and not bool(e.get("dead")):
+		if is_instance_valid(e) and e.get("is_king") != true and e.global_position.x >= 1600.0 and e.global_position.y >= 0.0 and int(e.get("max_health")) == 2 and not bool(e.get("dead")):
 			wild_target = e
 			break
 	check(wild_target != null, "Wild slime available in Whisperwood")
@@ -286,6 +286,24 @@ func run() -> void:
 	check(not bool(ch3.get("inside_city")), "R on the return mat exits Vesper City")
 	check(str(ch3.get("message")) == "Arrived back at Mossbrook Village.", "Return mat arrives back in Mossbrook")
 	check(str(ch3.call("current_prompt")) == "[R] Board Train to Vesper City", "Back in Mossbrook the unlocked platform prompt is visible")
+
+	# 11. Whitepeak Quarry side map: gate prompt, E to enter, lift prompt, E to return
+	var quarry = world.get_node("WhitepeakQuarry")
+	player.global_position = Vector2(1600 + 1150, 176)
+	player.velocity = Vector2.ZERO
+	await wait(4)
+	check(str(wilds.call("current_quarry_prompt")) == "[E] Enter Whitepeak Quarry", "Whisperwood mine gate shows the Quarry enter prompt")
+	await tap(KEY_E)
+	check(bool(quarry.call("is_player_in_quarry")), "E at the mine gate enters Whitepeak Quarry")
+	check(player.global_position.distance_to(WhitepeakQuarry.ORIGIN + WhitepeakQuarry.ENTRY_LOCAL) < 4.0, "Quarry lift places the player at the Quarry entrance")
+	check(str(quarry.call("current_prompt")) == "[E] Return to Whisperwood", "Quarry lift shows the return prompt")
+	audio.call("refresh_music")
+	check(str(audio.get("current_music")) == "quarry", "Quarry music plays inside Whitepeak Quarry")
+	await tap(KEY_E)
+	check(not bool(quarry.call("is_player_in_quarry")), "E at the Quarry lift returns to Whisperwood Wilds")
+	check(bool(wilds.call("is_player_in_wilds")), "Returning from the Quarry lands in Whisperwood Wilds")
+	audio.call("refresh_music")
+	check(str(audio.get("current_music")) == "wilds", "Wilds music resumes after leaving the Quarry")
 
 	await wait(4)
 	print("PLAYTEST CHECKS: %d, ERRORS: %d" % [checks, errors])

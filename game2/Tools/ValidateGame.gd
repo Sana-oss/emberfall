@@ -28,6 +28,7 @@ func validate() -> void:
 		"Whisperwood/Roads",
 		"Whisperwood/Water",
 		"WhisperwoodWilds",
+		"WhitepeakQuarry",
 		"DayNightCycle",
 		"LightingManager",
 		"CombatManager",
@@ -143,12 +144,21 @@ func validate() -> void:
 		push_error("WhisperwoodWilds references not connected.")
 		errors += 1
 
+	var quarry = world.get_node("WhitepeakQuarry")
+	if quarry.player == null or quarry.objects == null or quarry.combat_manager == null:
+		push_error("WhitepeakQuarry references not connected.")
+		errors += 1
+	for quarry_script in ["res://Scripts/Enemies/FrostWisp.gd", "res://Scripts/Enemies/QuarryGolem.gd"]:
+		if not ResourceLoader.exists(quarry_script):
+			push_error("Missing quarry enemy script: " + quarry_script)
+			errors += 1
+
 	var audio = world.get_node("AudioManager")
-	if audio.game_director == null or audio.chapter_two == null or audio.chapter_three == null or audio.interior_system == null or audio.whisperwood == null:
+	if audio.game_director == null or audio.chapter_two == null or audio.chapter_three == null or audio.interior_system == null or audio.whisperwood == null or audio.quarry == null:
 		push_error("AudioManager references not connected.")
 		errors += 1
 
-	var music_tracks := ["title", "mossbrook", "interior", "lab", "vesper", "wilds", "boss_guardian", "boss_chronos", "victory"]
+	var music_tracks := ["title", "mossbrook", "interior", "lab", "vesper", "wilds", "quarry", "boss_guardian", "boss_chronos", "victory"]
 	for track in music_tracks:
 		if not bool(audio.call("has_music", track)):
 			push_error("Missing music track: " + track)
@@ -165,7 +175,7 @@ func validate() -> void:
 		"pickup", "coin", "item_gain", "level_up", "slime_hop", "boss_roar",
 		"boss_hit", "boss_defeat", "gear_volley", "drone_alert", "drone_shot",
 		"fishing_cast", "fishing_catch", "fish_escape", "train_whistle",
-		"chapter_complete",
+		"chapter_complete", "frost_pick", "wisp_shot", "golem_slam",
 	]
 	for sfx_name in sfx_names:
 		if not bool(audio.call("has_sfx", sfx_name)):
@@ -181,6 +191,8 @@ func validate() -> void:
 	var ground = world.get_node("Grass")
 	print("GROUND CELLS: ", ground.get_used_cells().size())
 	print("WHISPERWOOD GROUND CELLS: ", world.get_node("Whisperwood/Grass").get_used_cells().size())
+	if quarry.has_method("is_player_in_quarry") and quarry.has_method("open_crystal_chest"):
+		print("QUARRY: WhitepeakQuarry API ready")
 	print("WORLD OBJECTS: ", world.get_node("Objects").get_child_count())
 
 	world.free()

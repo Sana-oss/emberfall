@@ -299,7 +299,9 @@ func _on_player_attack(direction: Vector2) -> void:
 			# Impact dust ring + heavy impact boom
 			create_particles(hit_center + Vector2(0, 6), Color("#C9B38C"), 14)
 			if hit_any:
-				AudioFX.sfx(get_tree(), "maul_slam", 1.35, 0.06)
+				var impact_sfx := str(data.get("swing_sfx", "maul_slam"))
+				var impact_pitch := 1.35 if impact_sfx == "maul_slam" else float(data.get("swing_pitch", 1.0)) + 0.25
+				AudioFX.sfx(get_tree(), impact_sfx, impact_pitch, 0.06)
 			_resolve_hit_feedback(data, hit_any, killed_any, true)
 
 		_:  # melee arc (wrenches, baton)

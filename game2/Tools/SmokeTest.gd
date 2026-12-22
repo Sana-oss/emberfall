@@ -11,6 +11,7 @@ const EXPECTED_MUSIC := [
 	"lab",
 	"vesper",
 	"wilds",
+	"quarry",
 	"boss_guardian",
 	"boss_chronos",
 	"victory",
@@ -27,7 +28,7 @@ const EXPECTED_SFX := [
 	"pickup", "coin", "item_gain", "level_up", "slime_hop", "boss_roar",
 	"boss_hit", "boss_defeat", "gear_volley", "drone_alert", "drone_shot",
 	"fishing_cast", "fishing_catch", "fish_escape", "train_whistle",
-	"chapter_complete",
+	"chapter_complete", "frost_pick", "wisp_shot", "golem_slam",
 ]
 
 
@@ -80,6 +81,7 @@ func run_tests() -> void:
 	var ch3 = world.get_node("ChapterThree")
 	var director = world.get_node("GameDirector")
 	var village = world.get_node("VillageRPG")
+	var quarry = world.get_node("WhitepeakQuarry")
 	var audio = get_first_node_in_group("audio_manager")
 
 	# 0. Audio assets & boot state
@@ -98,9 +100,10 @@ func run_tests() -> void:
 	check(audio != null and not bool(audio.call("has_sfx", "missing_sfx_xyz")), "Unknown SFX names are rejected")
 	check(audio != null and str(audio.get("current_music")) == "title", "Title music active at boot")
 
-	# 1. Initial enemies spawned (14 in Mossbrook + 10 in Whisperwood + Slime King)
+	# 1. Initial enemies spawned (14 in Mossbrook + 10 in Whisperwood + Slime King
+	#    + 3 Frost Slimes, 4 Frost Wisps and the Crystal Golem in Whitepeak Quarry)
 	var enemies := get_nodes_in_group("enemies")
-	check(enemies.size() == 25, "Spawned 25 initial slimes (got %d)" % enemies.size())
+	check(enemies.size() == 33, "Spawned 33 initial enemies (got %d)" % enemies.size())
 
 	# 2. Start game and test Pump Station + Terminal + Boss
 	director.call("start_game")
@@ -117,7 +120,7 @@ func run_tests() -> void:
 	var doorstep_slimes: Array = []
 	var moss_slimes := 0
 	for e in enemies:
-		if not is_instance_valid(e) or bool(e.get("is_king")):
+		if not is_instance_valid(e) or e.get("is_king") == true:
 			continue
 		if e.global_position.x < 1600.0:
 			if int(e.get("max_health")) == 2:
@@ -147,8 +150,8 @@ func run_tests() -> void:
 	var wilds_regular := 0
 	var wilds_king = null
 	for e in get_nodes_in_group("enemies"):
-		if is_instance_valid(e) and e.global_position.x >= 1600.0:
-			if bool(e.get("is_king")):
+		if is_instance_valid(e) and e.global_position.x >= 1600.0 and e.global_position.y >= 0.0:
+			if e.get("is_king") == true:
 				wilds_king = e
 			else:
 				wilds_regular += 1
@@ -183,6 +186,93 @@ func run_tests() -> void:
 		if audio != null:
 			audio.call("refresh_music")
 			check(str(audio.get("current_music")) == "mossbrook", "Mossbrook theme resumes after leaving the wilds")
+
+	# 1d. Whitepeak Quarry — optional side map north of Whisperwood Wilds
+	check(quarry != null, "WhitepeakQuarry node exists")
+	var quarry_wisps := 0
+	var quarry_frost_slimes := 0
+	var quarry_golem = null
+	for e in enemies:
+		if not is_instance_valid(e) or e.global_position.y >= 0.0:
+			continue
+		if e.is_in_group("boss"):
+			quarry_golem = e
+		elif e.get("slime_type") != null:
+			quarry_frost_slimes += 1
+		else:
+			quarry_wisps += 1
+	check(quarry_wisps == 4, "Whitepeak Quarry spawned 4 Frost Wisps (got %d)" % quarry_wisps)
+	check(quarry_frost_slimes == 3, "Whitepeak Quarry spawned 3 Frost Slimes (got %d)" % quarry_frost_slimes)
+	check(quarry_golem != null, "Crystal Golem spawned in Whitepeak Quarry")
+	if quarry_golem != null:
+		check(int(quarry_golem.get("max_health")) == 30, "Crystal Golem has 30 HP")
+	player.global_position = Vector2(1600 + 1150, 176)
+	wilds.call("_process", 0.0)
+	check(str(wilds.call("current_quarry_prompt")) == "[E] Enter Whitepeak Quarry", "Whisperwood mine gate shows the Quarry enter prompt")
+	check(bool(wilds.call("is_player_in_wilds")), "Standing at the Quarry gate is still inside Whisperwood")
+	var xp_before_quarry := int(combat.get("experience"))
+	quarry.call("enter_quarry")
+	check(bool(quarry.call("is_player_in_quarry")), "enter_quarry marks the player inside Whitepeak Quarry")
+	check(player.global_position.distance_to(WhitepeakQuarry.ORIGIN + WhitepeakQuarry.ENTRY_LOCAL) < 2.0, "enter_quarry places the player on the lift")
+	check(not bool(wilds.call("is_player_in_wilds")), "Whisperwood no longer counts the player as in the Wilds while in the Quarry")
+	check(str(quarry.call("current_prompt")) == "[E] Return to Whisperwood", "Quarry lift shows the return prompt")
+	if audio != null:
+		audio.call("refresh_music")
+		check(str(audio.get("current_music")) == "quarry", "Quarry theme plays inside Whitepeak Quarry")
+	player.global_position = WhitepeakQuarry.ORIGIN + WhitepeakQuarry.CHEST_LOCAL + Vector2(0, 30)
+	check(not bool(quarry.call("open_crystal_chest")), "Crystal Chest stays sealed while the Crystal Golem lives")
+	player.global_position = WhitepeakQuarry.ORIGIN + WhitepeakQuarry.GOLEM_LOCAL + Vector2(0, 96)
+	quarry.call("_process", 0.0)
+	if audio != null:
+		audio.call("refresh_music")
+		check(str(audio.get("current_music")) == "boss_guardian", "Boss theme starts when approaching the Crystal Golem")
+	check(str(director.get("message")).begins_with("CRYSTAL GOLEM awakens!"), "Approaching the Golem shows its warning message")
+	if quarry_golem != null:
+		quarry_golem.call("take_damage", 999, player.global_position)
+	check(bool(quarry.get("golem_defeated")), "Crystal Golem defeat completes the Quarry encounter")
+	check(int(combat.get("experience")) > xp_before_quarry, "Crystal Golem grants XP")
+	if audio != null:
+		audio.call("refresh_music")
+		check(str(audio.get("current_music")) == "quarry", "Quarry theme resumes after the Golem is defeated")
+	player.global_position = WhitepeakQuarry.ORIGIN + WhitepeakQuarry.CHEST_LOCAL + Vector2(0, 30)
+	check(bool(quarry.call("open_crystal_chest")), "Crystal Chest opens after the Crystal Golem is defeated")
+	check(str(combat.get("weapon_name")) == "Frostbite Pick" and int(combat.get("weapon_damage")) == 4, "Crystal Chest grants the Frostbite Pick (4 DMG)")
+	check(bool(combat.call("has_weapon", "frost_pick")) and Array(combat.get("owned_weapons")).size() == 3, "Frostbite Pick joins the owned weapon collection")
+	check(not bool(quarry.call("open_crystal_chest")), "Crystal Chest cannot be opened twice")
+	# Frostbite Pick slam: 4 DMG primary + half-damage shockwave on a nearby slime.
+	player.global_position = WhitepeakQuarry.ORIGIN + Vector2(640, 500)
+	player.facing_direction = Vector2.RIGHT
+	combat.call("spawn_enemy", WhitepeakQuarry.ORIGIN + Vector2(664, 500), 0)
+	combat.call("spawn_enemy", WhitepeakQuarry.ORIGIN + Vector2(700, 500), 0)
+	var pick_a = null
+	var pick_b = null
+	for e in get_nodes_in_group("enemies"):
+		if not is_instance_valid(e):
+			continue
+		if e.global_position.distance_to(WhitepeakQuarry.ORIGIN + Vector2(664, 500)) < 2.0:
+			pick_a = e
+		elif e.global_position.distance_to(WhitepeakQuarry.ORIGIN + Vector2(700, 500)) < 2.0:
+			pick_b = e
+	player.set("attack_timer", 0.0)
+	player.call("attack")
+	check(pick_a != null and bool(pick_a.get("dead")), "Frostbite Pick crushes its primary target")
+	check(pick_b != null and bool(pick_b.get("dead")), "Frostbite Pick shockwave kills a slime outside the primary hit")
+	check(is_equal_approx(float(player.get("attack_cooldown")), 0.46), "Frostbite Pick uses a 0.46s cooldown")
+	check(has_cue(audio, "frost_pick"), "Frostbite Pick played the frost_pick SFX")
+	player.set("attack_timer", 0.0)
+	# Leave through the lift and return to Whisperwood.
+	player.global_position = WhitepeakQuarry.ORIGIN + WhitepeakQuarry.ENTRY_LOCAL
+	quarry.call("exit_quarry")
+	check(not bool(quarry.call("is_player_in_quarry")), "exit_quarry leaves Whitepeak Quarry")
+	check(bool(wilds.call("is_player_in_wilds")), "Exiting the Quarry places the player back in Whisperwood Wilds")
+	wilds.call("_process", 0.0)
+	if audio != null:
+		audio.call("refresh_music")
+		check(str(audio.get("current_music")) == "wilds", "Wilds theme resumes after leaving the Quarry")
+	player.global_position = Vector2(800, 608)
+	wilds.call("_process", 0.0)
+	quarry.call("_process", 0.0)
+	director.call("clear_message")
 
 	pump.call("repair")
 	check(bool(pump.get("repaired")), "Pump station repaired")
@@ -591,6 +681,10 @@ func run_tests() -> void:
 	if wilds != null:
 		wilds.set("king_defeated", false)
 		wilds.set("chest_opened", false)
+	if quarry != null:
+		quarry.set("visited", false)
+		quarry.set("golem_defeated", false)
+		quarry.set("chest_opened", false)
 	companion.set("equipped_module", "pulse")
 	director.call("load_game")
 	check(bool(companion.get("luma_unlocked")), "Save/load restored Luma unlock")
@@ -598,12 +692,15 @@ func run_tests() -> void:
 	check(str(companion.get("equipped_module")) == "prism_beam", "Save/load restored equipped Luma module")
 	if wilds != null:
 		check(bool(wilds.get("king_defeated")) and bool(wilds.get("chest_opened")), "Save/load restored Whisperwood Wilds progress")
+	if quarry != null:
+		check(bool(quarry.get("visited")) and bool(quarry.get("golem_defeated")) and bool(quarry.get("chest_opened")), "Save/load restored Whitepeak Quarry progress")
 	check(bool(ch2.get("generator_repaired")), "Save/load restored lab generator")
 	check(bool(ch3.get("chapter_completed")), "Save/load restored Chapter 3 completion")
 	check(bool(ch3.get("boss_defeated")), "Save/load restored Chronos MK-III defeat")
 	check(bool(player.get_meta("opened_chests", {}).get("home_chest", false)), "Save/load restored opened chests")
-	check(Array(combat.get("owned_weapons")).size() == 7, "Save/load restored all 7 owned weapons")
+	check(Array(combat.get("owned_weapons")).size() == 8, "Save/load restored all 8 owned weapons")
 	check(bool(combat.call("has_weapon", "spark_baton")) and bool(combat.call("has_weapon", "gear_boomerang")), "Save/load kept crafted weapons in collection")
+	check(bool(combat.call("has_weapon", "frost_pick")), "Save/load kept the Frostbite Pick in the collection")
 	check(str(combat.get("equipped_weapon")) == "chrono_wrench" and int(combat.get("weapon_damage")) == 6, "Save/load kept Chrono Wrench equipped")
 	check(bool(combat.call("cycle_weapon")) and str(combat.get("weapon_name")) == "Rusty Wrench", "Weapon swap wraps around after load")
 	combat.call("equip_weapon", "chrono_wrench")

@@ -586,6 +586,52 @@ def music_wilds():
     return build_music(bpm, bars, compose, drive=0.9)
 
 
+def music_quarry():
+    bpm, bars = 92.0, 8
+    prog = [
+        ("D3", ("D4", "F4", "A4")), ("Bb2", ("Bb3", "D4", "F4")),
+        ("G2", ("G3", "Bb3", "D4")), ("A2", ("A3", "C#4", "E4")),
+        ("D3", ("D4", "F4", "A4")), ("F2", ("F3", "A3", "C4")),
+        ("C3", ("C4", "E4", "G4")), ("A2", ("A3", "C#4", "E4")),
+    ]
+
+    def compose(t, beat, _bars):
+        for bar, (root, chord) in enumerate(prog):
+            bass_line(t, beat, bar, root, [
+                (0.0, 0, 1.2), (2.0, 0, 0.7), (2.75, 7, 0.4), (3.5, 12, 0.35),
+            ], wave="tri", vol=0.3, decay=5.0, gain=0.9)
+            pad(t, beat, bar, chord, wave="saw", vol=0.022, gain=0.75)
+            arp(t, beat, bar, (chord[0], chord[1], chord[2], chord[1], chord[0], chord[2]),
+                step=0.25, wave="tri", vol=0.04, decay=9.0, gain=0.82)
+            for pos in (0.0, 2.0):
+                kick(t, beat, bar * 4 + pos, vol=0.16)
+            for pos in (1.0, 3.0):
+                snare(t, beat, bar * 4 + pos, seed=bar * 23 + int(pos), vol=0.055)
+            for i in range(4):
+                hat(t, beat, bar * 4 + i + 0.5, seed=bar * 29 + i, vol=0.022)
+
+        notes = [
+            (0, 0.0, 1.0, "D5"), (0, 1.0, 0.5, "F5"), (0, 1.5, 0.5, "A5"), (0, 2.0, 1.5, "G5"), (0, 3.5, 0.5, "F5"),
+            (1, 0.0, 1.0, "D5"), (1, 1.0, 0.5, "F5"), (1, 1.5, 0.5, "Bb5"), (1, 2.0, 1.0, "A5"), (1, 3.0, 1.0, "F5"),
+            (2, 0.0, 1.0, "G5"), (2, 1.0, 0.5, "Bb5"), (2, 1.5, 0.5, "A5"), (2, 2.0, 1.5, "G5"), (2, 3.5, 0.5, "D5"),
+            (3, 0.0, 1.0, "E5"), (3, 1.0, 0.5, "C#5"), (3, 1.5, 0.5, "E5"), (3, 2.0, 1.0, "A5"), (3, 3.0, 1.0, "E5"),
+            (4, 0.0, 0.5, "A5"), (4, 0.5, 0.5, "D6"), (4, 1.0, 1.0, "C6"), (4, 2.0, 1.0, "A5"), (4, 3.0, 0.5, "G5"), (4, 3.5, 0.5, "F5"),
+            (5, 0.0, 1.0, "A5"), (5, 1.0, 0.5, "G5"), (5, 1.5, 0.5, "F5"), (5, 2.0, 1.5, "C5"), (5, 3.5, 0.5, "F5"),
+            (6, 0.0, 1.0, "G5"), (6, 1.0, 0.5, "E5"), (6, 1.5, 0.5, "G5"), (6, 2.0, 1.0, "C6"), (6, 3.0, 0.5, "B5"), (6, 3.5, 0.5, "G5"),
+            (7, 0.0, 1.5, "A5"), (7, 1.5, 0.5, "G5"), (7, 2.0, 1.0, "E5"), (7, 3.0, 1.0, "C#5"),
+        ]
+        melody(t, beat, notes, wave="square", duty=0.125, vol=0.085, decay=3.4, gain=0.95, octave_tri=0.03, vibrato=0.005, vib_hz=5.0)
+        # Crystalline bell echoes (high sine answers)
+        bells = [
+            (0, 2.5, 0.5, "A5"), (1, 2.5, 0.5, "D6"), (2, 0.5, 0.5, "Bb5"),
+            (3, 2.5, 0.5, "E6"), (4, 3.0, 0.5, "D6"), (5, 0.0, 0.5, "C6"),
+            (6, 2.5, 0.5, "E6"), (7, 0.0, 0.5, "A5"),
+        ]
+        melody(t, beat, bells, wave="sine", duty=0.5, vol=0.06, decay=6.0, gain=1.0, octave_tri=0.0, vibrato=0.003, vib_hz=4.5)
+
+    return build_music(bpm, bars, compose, drive=0.88)
+
+
 def music_victory():
     bpm, bars = 100.0, 4
     prog = [
@@ -1101,6 +1147,34 @@ def sfx_chapter_complete():
     return t.finish()
 
 
+def sfx_frost_pick():
+    t = Track(0.5)
+    t.add(0.0, noise(0.18, vol=0.22, decay=16.0, seed=181, lp=0.55))
+    t.add(0.0, tone(1046.5, 0.14, "square", duty=0.25, vol=0.12, decay=14.0, freq_end=1568.0))
+    t.add(0.02, tone(130, 0.34, "tri", vol=0.26, decay=7.0, freq_end=58))
+    t.add(0.07, tone(2093, 0.26, "sine", vol=0.09, decay=8.0, freq_end=1568.0))
+    t.add(0.1, noise(0.2, vol=0.1, decay=14.0, seed=183, lp=0.7))
+    return t.finish()
+
+
+def sfx_wisp_shot():
+    t = Track(0.34)
+    t.add(0.0, tone(880, 0.26, "sine", vol=0.16, decay=8.0, freq_end=1320.0, vibrato=0.05, vib_hz=22.0))
+    t.add(0.0, tone(440, 0.24, "tri", vol=0.14, decay=10.0, freq_end=660.0))
+    t.add(0.0, noise(0.12, vol=0.1, decay=22.0, seed=187, lp=0.75))
+    return t.finish()
+
+
+def sfx_golem_slam():
+    t = Track(0.65)
+    t.add(0.0, noise(0.4, vol=0.32, decay=8.0, seed=191, lp=0.22))
+    t.add(0.0, tone(96, 0.58, "tri", vol=0.32, decay=4.5, freq_end=32))
+    t.add(0.0, tone(150, 0.45, "saw", vol=0.15, decay=6.0, freq_end=48))
+    t.add(0.04, tone(320, 0.24, "square", duty=0.25, vol=0.07, decay=11.0, freq_end=120))
+    t.add(0.1, noise(0.28, vol=0.14, decay=11.0, seed=193, lp=0.5))
+    return t.finish()
+
+
 def main():
     music = {
         "title": music_title,
@@ -1109,6 +1183,7 @@ def main():
         "lab": music_lab,
         "vesper": music_vesper,
         "wilds": music_wilds,
+        "quarry": music_quarry,
         "boss_guardian": music_boss_guardian,
         "boss_chronos": music_boss_chronos,
         "victory": music_victory,
@@ -1143,6 +1218,7 @@ def main():
         "fishing_cast": sfx_fishing_cast, "fishing_catch": sfx_fishing_catch,
         "fish_escape": sfx_fish_escape, "train_whistle": sfx_train_whistle,
         "chapter_complete": sfx_chapter_complete,
+        "frost_pick": sfx_frost_pick, "wisp_shot": sfx_wisp_shot, "golem_slam": sfx_golem_slam,
     }
     for name, builder in sfx.items():
         write_wav(os.path.join(SFX, name + ".wav"), builder())
